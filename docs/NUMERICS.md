@@ -4,6 +4,10 @@ The Supplemental Material of the paper (Secs. S4 and S5) describes the numerical
 settings behind them, so that readers can reproduce the calculations.  Natural units ($\hbar = c = 1$, fm$^{-1}$)
 inside the code, MeV at the interface.  Everything runs in double precision except where arbitrary precision is stated.
 
+In the equations below, $\ell$ is the orbital angular momentum (`System.L`)
+and $\mu$ is the reduced mass (`System.M_R` in $\mathrm{fm}^{-1}$).
+The Python property `System.mu` denotes the [highest subtracted Taylor degree](PROCEDURE.md#2-background-pole-sum).
+
 ## Trapped levels (`tcf_berw.core.trapped`, `tcf_berw.core.lagrange_mesh`)
 
 - Lagrange--Legendre mesh of $[0, a]$ regularized at the origin, basis $\hat f_j(x) \propto (x/x_j) P_N(2x-1)/(x-x_j)$,
@@ -72,14 +76,14 @@ inside the code, MeV at the interface.  Everything runs in double precision exce
 - The separable reference uses nested Gauss–Legendre integration and Chebyshev
   interpolation of $gF_\ell$ and $gG_\ell$. Each energy has its own convergence
   check. Write $s=r_{\max}/R$ and let $Q$ be the regularized upper incomplete
-  gamma function. The initial $s$ satisfies $Q(L+3/2,s^2)=\epsilon^2$, where
+  gamma function. The initial $s$ satisfies $Q(\ell+3/2,s^2)=\epsilon^2$, where
   $\epsilon$ is double-precision machine epsilon. This bounds the relative
   norm of the omitted form factor. For negative energies add $\kappa R$ to
   allow for the growth of the regular solution.
 - Start with $n=\max(80,32+\lceil |k|R(s+1)\rceil)$ nodes for each radial
   integral and the Chebyshev interpolation. Set $m=\lceil 1.25n\rceil$.
   Compare $K(s+1,m)$ separately with $K(s,m)$ and $K(s+1,n)$. Each difference
-  must be at most $10^{-11}\max(|K(s+1,m)|,R^{-(2L+1)})$. Increase the failed
+  must be at most $10^{-11}\max(|K(s+1,m)|,R^{-(2\ell+1)})$. Increase the failed
   parameter and repeat, with at most five attempts and 400 nodes per dimension.
   The solver returns the value on the larger, finer grid.
 - The neutral Gaussian has an analytic limit at threshold and a closed form
@@ -271,6 +275,12 @@ A refined table stores the difference formed before rounding. Replacing only
 `U0` would leave this difference unchanged. Regenerate refined tables that
 lack system or interaction settings. See [saving calibration data](USER_GUIDE.md#saving-and-reusing-calibration-data).
 
+After nominally identical trap frequencies are merged, the calibration
+cache and the in-memory neutral background cache preserve the exact
+frequency. This prevents reuse of a spectrum from a nearby frequency in
+another run. Existing charged pole files retain their original keys at
+the default settings.
+
 ### Free-space comparison
 
 ```python
@@ -306,9 +316,3 @@ a cosine transform. It integrates their polynomial representation directly
 and checks both the radius and the order again. Acceptance also requires
 agreement with at least one of the triangular quadratures at the specified
 tolerance. The diagnostic method is `charged-series`.
-
-
-The calibration cache and the in-memory neutral background cache preserve
-the exact frequency after merging nominally identical trap frequencies. This prevents reuse of a spectrum generated at
-a nearby frequency in a different run. Existing charged pole files retain
-their original keys at the default settings.

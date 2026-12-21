@@ -721,7 +721,7 @@ def fit(levels, system: System, *, cal: SeparableCalibration = None, calibration
     ----------
     levels      : mapping with arrays omega_MeV (trap frequency in MeV) and E_MeV (relative-motion energy of
                   each level, MeV), e.g. tb.read_levels("levels.csv").  All levels of one channel (one L, below other
-                  thresholds, with the centre-of-mass energy removed). Provide at least three
+                  thresholds, with the center-of-mass energy removed). Provide at least three
                   distinct trap frequencies after selection. Frequencies equal to relative
                   tolerance 1e-9 are merged. Fewer than five frequencies yield an unreliable
                   jackknife band. The smallest benchmark used six.

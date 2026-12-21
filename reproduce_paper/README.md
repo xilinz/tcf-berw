@@ -208,7 +208,7 @@ grid point. Evaluate the resulting phase shifts and uncertainties as well.
 
 
 
-### Finite calibration ranges (Sec. S6.7)
+## Finite calibration ranges (Sec. S6.7)
 
 Run `python reproduce_paper/finite_range.py` from the repository root. The
 script uses the same 133 application levels at the first 14 trap frequencies

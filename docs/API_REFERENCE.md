@@ -27,13 +27,12 @@ The two-cluster system in one partial wave, and the fit window.
 
 Construct with System.from_mass(L, mass_MeV, Z1Z2=0, E_cap_MeV=40) (reduced mass in MeV), or directly:
 
-- `L` — int    orbital angular momentum of the partial wave (any L >= 0; validated for L &lt;=
-  4)
+- `L` — int    orbital angular momentum of the partial wave (any L >= 0; validated for L <= 4)
 - `M_R` — float  reduced mass in fm^-1 (divide the mass in MeV by hbar c, e.g. 938.92 MeV gives
   4.7582 fm^-1)
 - `Z1Z2` — float  product of the cluster charges (0: neutral); the Coulomb force is Z1Z2
   alpha_EM / r at long range
-- `E_cap_MeV` — float  fit window: eligible levels with |E| &lt;= E_cap_MeV (relative-motion
+- `E_cap_MeV` — float  fit window: eligible levels with |E| <= E_cap_MeV (relative-motion
   energy, MeV) are used (validated at 40 MeV with a reduced mass of 938.92 MeV)
 - `pole_count` — number of background poles at every frequency (151 by default).
 - `shoot_max_MeV` — refine charged poles by shooting up to this energy (default 150 MeV).
@@ -93,19 +92,19 @@ Write {"omega_MeV": ..., "E_MeV": ...} as the CSV that read_levels reads (full f
 tb.save_result(res, prefix)
 ```
 
-```text
-Save a Result under the path prefix (directories must exist):
-  {prefix}_summary.json  L, M_R, Z1Z2, J, hyper (settings, the cross-validated choice,
-alerts), K / band /
-                         posterior sd and phase shift at the probe energies
-  {prefix}_curve.csv     400-point grid (lowest level used to E_cap): E_MeV, K_free,
-band, post_sd, phase_deg
-  {prefix}_levels.csv    per level: E_MeV, omega_MeV, K_raw, fit_free, fit_trap,
-residual
-  {prefix}_K.json        the extracted K(E) as a fitted expansion: K =
-tb.load_K(prefix); K(E_MeV)
-Unavailable uncertainties are null in JSON and NaN in memory. Returns the summary dict.
-```
+Save the fit and return its summary dictionary. The output directory must exist.
+
+- `{prefix}_summary.json` contains the system parameters, fit settings,
+  alerts, K, jackknife band, posterior standard deviation and phase shifts
+  at the probe energies.
+- `{prefix}_curve.csv` lists E_MeV, K_free, band, post_sd and phase_deg
+  at 400 energies from the lowest retained level to the energy cap.
+- `{prefix}_levels.csv` lists E_MeV, omega_MeV, K_raw, fit_free, fit_trap
+  and residual for each retained level.
+- `{prefix}_K.json` stores the fitted expansion when available.
+  Use `K = tb.load_K(prefix)` and evaluate it with `K(E_MeV)`.
+
+Unavailable uncertainties are null in JSON and NaN in memory.
 
 ### `tb.load_K`
 
@@ -152,10 +151,10 @@ Free-space K(E) of one partial wave from trapped levels, with the trap contamina
 
 - `levels` — mapping with arrays omega_MeV (trap frequency in MeV) and E_MeV (relative-motion
   energy of each level, MeV), e.g. tb.read_levels("levels.csv").  All levels of one channel (one
-  L, below other thresholds, with the centre-of-mass energy removed). Provide at least three
+  L, below other thresholds, with the center-of-mass energy removed). Provide at least three
   distinct trap frequencies after selection. Frequencies equal to relative tolerance 1e-9 are
   merged. Fewer than five frequencies yield an unreliable jackknife band. The smallest benchmark
-  used six. Use |E| &lt;= system.E_cap_MeV. Only the shallowest bound branch is retained. For
+  used six. Use |E| <= system.E_cap_MeV. Only the shallowest bound branch is retained. For
   multiple bound states include all low-lying levels at each frequency. A calibration-based
   extraction requires coverage of the levels used. The quoted band assumes negligible errors in
   the input energies.
@@ -196,8 +195,8 @@ Free-space K(E) of one partial wave from trapped levels, with the trap contamina
 - `floor, ell_MeV, kappa` — override the calibration-error model (diagnostics only; default:
   from the calibration)
 - `order` — None -> full fit (cross-validated regularization, jackknife band; minutes).  "auto"
-  or an even N -> quick fit (truncation a + 2b &lt;= N, central value only, seconds once
-  background and calibration exist; see quick_solve)
+  or an even N -> quick fit (truncation a + 2b <= N, central value only, seconds once background
+  and calibration exist; see quick_solve)
 - `quick_J` — noise level of the quick fit (relative to median |K_raw|; default 1e-10). Levels
   are weighted by D0 + (quick_J median|K_raw|)^2; 0 keeps the calibration floor alone.
 - `advice` — before a fit (full or quick) expected to take more than 1 min, print the estimate
@@ -322,7 +321,7 @@ n_jobs processes, one BLAS thread each; the result does not depend on n_jobs.  R
 tb.quick_solve(p: Problem, order='auto', J=1e-10)
 ```
 
-Quick fit: one weighted least-squares fit on the truncation a + 2b &lt;= N (E^a omega^(2b) terms; b below the number
+Quick fit: one weighted least-squares fit on the truncation a + 2b <= N (E^a omega^(2b) terms; b below the number
 of trap frequencies), noise level J, the calibration-error nuisance eliminated exactly as in the full fit.  No
 regularization, no cross-validation, no jackknife -- the central value only, in seconds.
 
@@ -473,8 +472,8 @@ Trapped levels of the calibration on every trap frequency in `omegas` (fm^-1), w
 Returns CalibrationData.  Each trap frequency is cached on disk (see tcf_berw.background) and reused; missing
 ones are computed n_jobs at a time (one process per trap frequency).
 
-The mesh solver retains E &lt; max(120 MeV, 1.1 E_cap). The Green-function solver retains
-E &lt; 1.1 E_cap. The solver is selected by cal.solver. Both routes check the distance of each generated level from background poles.
+The mesh solver retains E < max(120 MeV, 1.1 E_cap). The Green-function solver retains
+E < 1.1 E_cap. The solver is selected by cal.solver. Both routes check the distance of each generated level from background poles.
 Check warnings about small gaps and roundoff in K_cal - U0. An unresolved gap raises ArithmeticError.
 
 ### `tb.match_calibration`
@@ -507,7 +506,7 @@ A calibration whose spectrum covers the application's lowest levels, bound state
 
 Returns a SeparableCalibration to pass as fit(..., cal=...).
 
-On each trap frequency the level fit() would use lowest (within |E| &lt;= E_cap; of several levels below threshold
+On each trap frequency the level fit() would use lowest (within |E| <= E_cap; of several levels below threshold
 the shallowest) must lie inside the calibration's coverage, which starts at the calibration's lowest level.  If
 SeparableCalibration(R, lam) already reaches below it on every trap frequency it is returned unchanged; otherwise
 lam is lowered (made more attractive) to reach the targets including the requested margins. The mesh
@@ -583,21 +582,14 @@ The extracted free-space K(E) (Result.free, or tb.load_K(prefix)).  Energies in 
 ```text
 Methods (E: scalar or array, MeV)
 ---------------------------------
-K(E)                   K(E): the series runs from min(0, lowest level used) to E_cap
-(t_range); below threshold
-                       it is K continued to E < 0 (the phase shift is not defined
-there); where no level constrains it (below
-                       the lowest or above the highest level used) and above E_cap an
-ExtrapolationWarning
-band(E)                quoted uncertainty: delete-one-trap-frequency jackknife of the
-procedure (NaN for a quick fit)
-post_sd(E)             posterior sd of the regularized fit at the choice (a diagnostic,
-not part of the band)
+K(E)                   K(E): the series runs from min(0, lowest level used) to E_cap (t_range); below threshold
+                       it is K continued to E < 0 (the phase shift is not defined there); where no level constrains it (below
+                       the lowest or above the highest level used) and above E_cap an ExtrapolationWarning
+band(E)                quoted uncertainty: delete-one-trap-frequency jackknife of the procedure (NaN for a quick fit)
+post_sd(E)             posterior sd of the regularized fit at the choice (a diagnostic, not part of the band)
 replicates(E)          K of every jackknife replicate (n_omega, len(E))
-phase_deg(E, K=None)   phase shift in degrees (Coulomb-modified for Z1Z2 != 0; NaN for E
-<= 0)
-phase_band_deg(E)      phase-shift uncertainty (degrees), by symmetric variation of K by
-band(E)
+phase_deg(E, K=None)   phase shift in degrees (Coulomb-modified for Z1Z2 != 0; NaN for E <= 0)
+phase_band_deg(E)      phase-shift uncertainty (degrees), by symmetric variation of K by band(E)
 save(path)             JSON; load with tb.load_K(path)
 ```
 
@@ -653,13 +645,10 @@ tb.cv_table(res)
 
 ```text
 The cross-validated choice of a full fit:
-profiles   {name: (values, relative loss)} for J, A_step (= log10 A/A_seed), r, rho: the
-lowest loss over the
-           evaluated keys at each grid value divided by the overall minimum (NaN where
-none was evaluated)
+profiles   {name: (values, relative loss)} for J, A_step (= log10 A/A_seed), r, rho: the lowest loss over the
+           evaluated keys at each grid value divided by the overall minimum (NaN where none was evaluated)
 choice     {J, A, A_step, r, rho, cv_loss, on_edge}
-replicates per trap frequency (MeV): its re-chosen (J, A_step, r, rho) and K at the
-probes (fm^-(2L+1))
+replicates per trap frequency (MeV): its re-chosen (J, A_step, r, rho) and K at the probes (fm^-(2L+1))
 n_evals, n_reselected
 ```
 
@@ -774,29 +763,18 @@ tb.solvers.Local(V, coulomb='erf', R_coul=1.5, name='local')
 Local potential V(r) [MeV] (r in fm; V called with arrays).
 
 ```text
-Coulomb (added from system.Z1Z2): coulomb="erf" (Gaussian charge, rms radius of a
-uniform sphere of radius R_coul
-in fm; default), "point", or your own function V_C(r) -> MeV (r in fm, called with
-arrays), the full Coulomb
-potential of the system, e.g. for a sum-of-Gaussians charge density (weights w_k summing
-to 1, widths b_k in fm)
-    e2 = tb.solvers.E2_MEV_FM          # alpha_EM hbar c as used by the package
-(1.4399645 MeV fm)
-    V_C = lambda r: Z1Z2 * e2 * (0.6 * erf(r / 0.9) + 0.4 * erf(r / 1.6)) / r      #
-scipy.special.erf
-It must reach Z1Z2 e2 / r at large r to 1e-8 (checked at 20 fm, warned about otherwise:
-a rounded e2 such as 1.44
+Coulomb (added from system.Z1Z2): coulomb="erf" (Gaussian charge, rms radius of a uniform sphere of radius R_coul
+in fm; default), "point", or your own function V_C(r) -> MeV (r in fm, called with arrays), the full Coulomb
+potential of the system, e.g. for a sum-of-Gaussians charge density (weights w_k summing to 1, widths b_k in fm)
+    e2 = tb.solvers.E2_MEV_FM          # alpha_EM hbar c as used by the package (1.4399645 MeV fm)
+    V_C = lambda r: Z1Z2 * e2 * (0.6 * erf(r / 0.9) + 0.4 * erf(r / 1.6)) / r      # scipy.special.erf
+It must reach Z1Z2 e2 / r at large r to 1e-8 (checked at 20 fm, warned about otherwise: a rounded e2 such as 1.44
 is a different potential at the precision of the benchmarks); R_coul is then unused.
-Use a smooth potential. Supplying the potential of a uniformly charged sphere as V_C
-reduces accuracy.
-Its second derivative jumps at the radius R_c, so (i) the trapped levels converge only
-as N^-3 in the mesh size,
-to ~2e-8 at the mesh cap for omega ~ 1 MeV (rtol=1e-10 raises a convergence error, but
-rtol=1e-7 is attainable), and
-(ii) the exact nonlocal K (Nystrom on fixed 0.5 fm panels) has an error of ~1e-7 unless
-R_c is a multiple of 0.5 fm
-(the local K, integrated adaptively, is unaffected).  "erf" at the same rms radius, or a
-sum of Gaussians as
+Use a smooth potential. Supplying the potential of a uniformly charged sphere as V_C reduces accuracy.
+Its second derivative jumps at the radius R_c, so (i) the trapped levels converge only as N^-3 in the mesh size,
+to ~2e-8 at the mesh cap for omega ~ 1 MeV (rtol=1e-10 raises a convergence error, but rtol=1e-7 is attainable), and
+(ii) the exact nonlocal K (Nystrom on fixed 0.5 fm panels) has an error of ~1e-7 unless R_c is a multiple of 0.5 fm
+(the local K, integrated adaptively, is unaffected).  "erf" at the same rms radius, or a sum of Gaussians as
 above, converges to 1e-10.
 ```
 
@@ -821,9 +799,9 @@ Local potential given on mesh points r_fm [fm] -> V_MeV [MeV], as a Local intera
 Recommended: r_fm = potential_mesh(N, r_max) (Gauss-Legendre nodes, detected automatically), interpolated by the
 polynomial through the nodes -- spectral accuracy for a smooth potential.  Any other increasing grid is interpolated
 by a quintic spline, accurate to O(h^6) (a cubic spline's third-derivative jumps would stall the Lagrange-mesh
-convergence).  The table must reach r where the nuclear interaction is negligible (|V(r_max)| &lt;= tail_tol_MeV): small phase
+convergence).  The table must reach r where the nuclear interaction is negligible (|V(r_max)| <= tail_tol_MeV): small phase
 shifts are sensitive to the tail (Woods-Saxon, L = 4: cutting at 14 fm, where V ~ 1e-9 MeV, changes K by 1e-5;
-at 20 fm by &lt; 1e-9).  The exact-K command reports this sensitivity.  It holds
+at 20 fm by < 1e-9).  The exact-K command reports this sensitivity.  It holds
 the nuclear part only: the Coulomb force follows from System.Z1Z2 with the chosen short-range form ('erf' of
 radius R_coul, or 'point') or, for any other form, coulomb=V_C with V_C(r) -> MeV the full Coulomb potential
 (see Local).  Do not put the Coulomb potential into the table: its 1/r singularity interpolates poorly.
@@ -841,29 +819,18 @@ acting as (V u)(r) = int_0^r_max V_L(r, r') u(r') dr', and zero for r or r' > r_
 trapped levels (Lagrange mesh) and the exact free-space K (Nystrom).
 
 ```text
-Coulomb (added from system.Z1Z2): coulomb="erf" (Gaussian charge, rms radius of a
-uniform sphere of radius R_coul
-in fm; default), "point", or your own function V_C(r) -> MeV (r in fm, called with
-arrays), the full Coulomb
-potential of the system, e.g. for a sum-of-Gaussians charge density (weights w_k summing
-to 1, widths b_k in fm)
-    e2 = tb.solvers.E2_MEV_FM          # alpha_EM hbar c as used by the package
-(1.4399645 MeV fm)
-    V_C = lambda r: Z1Z2 * e2 * (0.6 * erf(r / 0.9) + 0.4 * erf(r / 1.6)) / r      #
-scipy.special.erf
-It must reach Z1Z2 e2 / r at large r to 1e-8 (checked at 20 fm, warned about otherwise:
-a rounded e2 such as 1.44
+Coulomb (added from system.Z1Z2): coulomb="erf" (Gaussian charge, rms radius of a uniform sphere of radius R_coul
+in fm; default), "point", or your own function V_C(r) -> MeV (r in fm, called with arrays), the full Coulomb
+potential of the system, e.g. for a sum-of-Gaussians charge density (weights w_k summing to 1, widths b_k in fm)
+    e2 = tb.solvers.E2_MEV_FM          # alpha_EM hbar c as used by the package (1.4399645 MeV fm)
+    V_C = lambda r: Z1Z2 * e2 * (0.6 * erf(r / 0.9) + 0.4 * erf(r / 1.6)) / r      # scipy.special.erf
+It must reach Z1Z2 e2 / r at large r to 1e-8 (checked at 20 fm, warned about otherwise: a rounded e2 such as 1.44
 is a different potential at the precision of the benchmarks); R_coul is then unused.
-Use a smooth potential. Supplying the potential of a uniformly charged sphere as V_C
-reduces accuracy.
-Its second derivative jumps at the radius R_c, so (i) the trapped levels converge only
-as N^-3 in the mesh size,
-to ~2e-8 at the mesh cap for omega ~ 1 MeV (rtol=1e-10 raises a convergence error, but
-rtol=1e-7 is attainable), and
-(ii) the exact nonlocal K (Nystrom on fixed 0.5 fm panels) has an error of ~1e-7 unless
-R_c is a multiple of 0.5 fm
-(the local K, integrated adaptively, is unaffected).  "erf" at the same rms radius, or a
-sum of Gaussians as
+Use a smooth potential. Supplying the potential of a uniformly charged sphere as V_C reduces accuracy.
+Its second derivative jumps at the radius R_c, so (i) the trapped levels converge only as N^-3 in the mesh size,
+to ~2e-8 at the mesh cap for omega ~ 1 MeV (rtol=1e-10 raises a convergence error, but rtol=1e-7 is attainable), and
+(ii) the exact nonlocal K (Nystrom on fixed 0.5 fm panels) has an error of ~1e-7 unless R_c is a multiple of 0.5 fm
+(the local K, integrated adaptively, is unaffected).  "erf" at the same rms radius, or a sum of Gaussians as
 above, converges to 1e-10.
 ```
 
@@ -889,7 +856,7 @@ Recommended: r_fm = potential_mesh(N, r_max) (detected automatically), interpola
 polynomial through the nodes -- spectral accuracy (Perey-Buck on [0, 14] fm: 4e-13 relative at N = 80).  Any other
 increasing grid uses a bivariate quintic spline.  The table is symmetrised (a Hermitian potential has
 V_L(r, r') = V_L(r', r); both interpolants preserve the symmetry) and the kernel is zero outside [0, r_max]; the
-last row and column must be negligible: max |V| there &lt;= tail_tol \* max |V| (see Tabulated on tail sensitivity).
+last row and column must be negligible: max |V| there <= tail_tol \* max |V| (see Tabulated on tail sensitivity).
 Free-space K: Nystrom solution with the phase shift from the integral identity (as for Perey-Buck); trapped
 levels: the package's Lagrange-mesh solver with the interpolated kernel.
 
@@ -933,29 +900,18 @@ tb.solvers.PereyBuck(V0=71.0, R=1.5, a=0.5, beta=0.85, coulomb='erf', R_coul=1.5
 Perey-Buck nonlocal Woods-Saxon: V(r, r') = U_WS((r + r')/2) exp(-|r - r'|^2 / beta^2) / (pi^1.5 beta^3).
 
 ```text
-Coulomb (added from system.Z1Z2): coulomb="erf" (Gaussian charge, rms radius of a
-uniform sphere of radius R_coul
-in fm; default), "point", or your own function V_C(r) -> MeV (r in fm, called with
-arrays), the full Coulomb
-potential of the system, e.g. for a sum-of-Gaussians charge density (weights w_k summing
-to 1, widths b_k in fm)
-    e2 = tb.solvers.E2_MEV_FM          # alpha_EM hbar c as used by the package
-(1.4399645 MeV fm)
-    V_C = lambda r: Z1Z2 * e2 * (0.6 * erf(r / 0.9) + 0.4 * erf(r / 1.6)) / r      #
-scipy.special.erf
-It must reach Z1Z2 e2 / r at large r to 1e-8 (checked at 20 fm, warned about otherwise:
-a rounded e2 such as 1.44
+Coulomb (added from system.Z1Z2): coulomb="erf" (Gaussian charge, rms radius of a uniform sphere of radius R_coul
+in fm; default), "point", or your own function V_C(r) -> MeV (r in fm, called with arrays), the full Coulomb
+potential of the system, e.g. for a sum-of-Gaussians charge density (weights w_k summing to 1, widths b_k in fm)
+    e2 = tb.solvers.E2_MEV_FM          # alpha_EM hbar c as used by the package (1.4399645 MeV fm)
+    V_C = lambda r: Z1Z2 * e2 * (0.6 * erf(r / 0.9) + 0.4 * erf(r / 1.6)) / r      # scipy.special.erf
+It must reach Z1Z2 e2 / r at large r to 1e-8 (checked at 20 fm, warned about otherwise: a rounded e2 such as 1.44
 is a different potential at the precision of the benchmarks); R_coul is then unused.
-Use a smooth potential. Supplying the potential of a uniformly charged sphere as V_C
-reduces accuracy.
-Its second derivative jumps at the radius R_c, so (i) the trapped levels converge only
-as N^-3 in the mesh size,
-to ~2e-8 at the mesh cap for omega ~ 1 MeV (rtol=1e-10 raises a convergence error, but
-rtol=1e-7 is attainable), and
-(ii) the exact nonlocal K (Nystrom on fixed 0.5 fm panels) has an error of ~1e-7 unless
-R_c is a multiple of 0.5 fm
-(the local K, integrated adaptively, is unaffected).  "erf" at the same rms radius, or a
-sum of Gaussians as
+Use a smooth potential. Supplying the potential of a uniformly charged sphere as V_C reduces accuracy.
+Its second derivative jumps at the radius R_c, so (i) the trapped levels converge only as N^-3 in the mesh size,
+to ~2e-8 at the mesh cap for omega ~ 1 MeV (rtol=1e-10 raises a convergence error, but rtol=1e-7 is attainable), and
+(ii) the exact nonlocal K (Nystrom on fixed 0.5 fm panels) has an error of ~1e-7 unless R_c is a multiple of 0.5 fm
+(the local K, integrated adaptively, is unaffected).  "erf" at the same rms radius, or a sum of Gaussians as
 above, converges to 1e-10.
 ```
 
@@ -992,9 +948,9 @@ Trapped levels of interaction `inter` in the harmonic trap omega = omega_MeV (Me
   TabulatedNonlocal, Separable
 - `system` — System (L, reduced mass, Z1Z2: the Coulomb force is added from Z1Z2 with
   inter.coulomb / R_coul)
-- `E_max_MeV` — keep levels E &lt; E_max (default system.E_cap_MeV), bound states (E &lt; 0)
-  included;  num_states: states certified (default: all oscillator levels below E_max plus a
-  margin);  rtol: relative convergence in mesh size and box radius
+- `E_max_MeV` — keep levels E < E_max (default system.E_cap_MeV), bound states (E < 0) included;
+  num_states: states certified (default: all oscillator levels below E_max plus a margin);
+  rtol: relative convergence in mesh size and box radius
 
 Returns the sorted level energies (relative motion, MeV).  Lagrange-mesh diagonalisation; raises if unconverged.
 

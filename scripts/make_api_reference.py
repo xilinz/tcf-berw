@@ -64,6 +64,11 @@ def call_block(name, args):
 FIELD = re.compile(r"^(\w+(?:, \w+)*) +: +(.+)$")
 
 
+def markdown_text(text):
+    """Protect asterisks and possible HTML tags while keeping comparisons readable."""
+    return re.sub(r"<(?=[^\s=])", "&lt;", text.replace("*", r"\*"))
+
+
 def documentation(doc):
     """Make field descriptions reflow on narrow screens. Preserve aligned examples."""
     lines = doc.splitlines()
@@ -77,7 +82,7 @@ def documentation(doc):
             while i < len(lines) and lines[i].startswith(" "):
                 content += " " + lines[i].strip()
                 i += 1
-            content = content.replace("*", r"\*").replace("<", "&lt;")
+            content = markdown_text(content)
             content = content.replace("docs/CAL_WINDOW_STUDY.md", "[calibration-window study](CAL_WINDOW_STUDY.md)")
             output.extend(textwrap.wrap(
                 f"- `{name}` — {content}", width=96, subsequent_indent="  ",
@@ -98,12 +103,9 @@ def documentation(doc):
         elif block[0].startswith("- "):
             output.extend([*block, ""])
         elif any(line.startswith(" ") or "   " in line for line in block):
-            output.append("```text")
-            for line in block:
-                output.extend(textwrap.wrap(line, 88, break_long_words=False, break_on_hyphens=False))
-            output.extend(["```", ""])
+            output.extend(["```text", *block, "```", ""])
         else:
-            output.extend([line.replace("*", r"\*").replace("<", "&lt;") for line in block])
+            output.extend([markdown_text(line) for line in block])
             output.append("")
     if output and output[-1]:
         output.append("")

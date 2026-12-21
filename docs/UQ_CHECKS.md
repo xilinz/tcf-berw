@@ -54,18 +54,20 @@ endpoint.
 ## Search grid
 
 The `wide` check keeps the expansion orders at (15, 6). Across 120 probes,
-the median shift was zero and the maximum was 0.89 of the larger band.
-The median relative error was 8.70e-10, with 113 errors within one band
-and all 120 within two. No shift exceeded one band in the interval scans.
+the median shift was zero. The largest shift occurred in the neutral
+Woods–Saxon F wave at 10 MeV. It was 0.89 of the baseline band, which
+was the larger of the two bands in this case. The median relative
+error was 8.70e-10, with 113 errors within one band and all 120 within two.
+No shift exceeded one band in the interval scans.
 
 The standard grid contains 5,445 points. In 21 systems the selected point
 lies on a boundary, counting zero added noise as a physical limit.
 The wider grid adds J = 1e-8 and extends log10(A/A_seed) to −8 and 24,
-r to 0.002 and 1, and rho to 3e-5 and 3. Among the 11,154 choices,
-13 systems selected different parameters. The largest shift was 0.89 of
-the original band. The ratios of new to original widths ranged from
-0.345 to 5.35. Enlarging the grid also changes the neighbors available
-in the jackknife, even if the minimum stays at the same point.
+r to 0.002 and 1, and rho to 3e-5 and 3. The wider grid contains 11,154 points.
+The selected parameters changed in 13 systems. The ratios of new to
+original widths ranged from 0.345 to 5.35. Enlarging the grid also changes
+the neighbors available in the jackknife, even if the minimum stays at
+the same point.
 
 ## Jackknife reselection
 

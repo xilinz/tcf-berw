@@ -80,13 +80,19 @@ def write_levels(path, levels):
 
 
 def save_result(res, prefix):
-    """Save a Result under the path prefix (directories must exist):
-      {prefix}_summary.json  L, M_R, Z1Z2, J, hyper (settings, the cross-validated choice, alerts), K / band /
-                             posterior sd and phase shift at the probe energies
-      {prefix}_curve.csv     400-point grid (lowest level used to E_cap): E_MeV, K_free, band, post_sd, phase_deg
-      {prefix}_levels.csv    per level: E_MeV, omega_MeV, K_raw, fit_free, fit_trap, residual
-      {prefix}_K.json        the extracted K(E) as a fitted expansion: K = tb.load_K(prefix); K(E_MeV)
-    Unavailable uncertainties are null in JSON and NaN in memory. Returns the summary dict."""
+    """Save the fit and return its summary dictionary. The output directory must exist.
+
+    - `{prefix}_summary.json` contains the system parameters, fit settings,
+      alerts, K, jackknife band, posterior standard deviation and phase shifts
+      at the probe energies.
+    - `{prefix}_curve.csv` lists E_MeV, K_free, band, post_sd and phase_deg
+      at 400 energies from the lowest retained level to the energy cap.
+    - `{prefix}_levels.csv` lists E_MeV, omega_MeV, K_raw, fit_free, fit_trap
+      and residual for each retained level.
+    - `{prefix}_K.json` stores the fitted expansion when available.
+      Use `K = tb.load_K(prefix)` and evaluate it with `K(E_MeV)`.
+
+    Unavailable uncertainties are null in JSON and NaN in memory."""
     tl = lambda v: np.asarray(v, float).tolist()
     hyper = {k: v for k, v in res.hyper.items()}
     summary = dict(L=res.system.L, M_R=res.system.M_R, Z1Z2=res.system.Z1Z2, J=res.J, hyper=hyper,

@@ -1,5 +1,6 @@
-"""Check relative Markdown links and section anchors in the source distribution."""
+"""Check local links, section anchors and generated API formatting."""
 import re
+import runpy
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -47,3 +48,9 @@ def test_local_documentation_links():
                                                and unquote(url.fragment) not in headings(target)):
                         errors.append(f"{page.relative_to(ROOT)}:{number} -> {href}")
     assert not errors, "\n".join(errors)
+
+
+def test_api_preserves_aligned_blocks():
+    generator = runpy.run_path(str(ROOT / "scripts" / "make_api_reference.py"))
+    block = "Columns\n  energy       " + "value " * 16 + "units\n               continuation"
+    assert generator["documentation"](block) == ["```text", *block.splitlines(), "```", ""]
