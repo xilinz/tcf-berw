@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+# outputs of scripts/calwin and of reproduce_paper/make_*.py
+calwin_out/
+uq_checks_out/
+reproduce_paper/output/
+# Files written in the repository root by examples 01 and 03
+/levels_ws_L0.csv
+/levels_tabulated.csv
+/ws_L0_summary.json
+/ws_L0_K.json
+/ws_L0_curve.csv
+/ws_L0_levels.csv

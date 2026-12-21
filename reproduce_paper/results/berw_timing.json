@@ -1,0 +1,59 @@
+{
+ "environment": {
+  "cpu": "Intel(R) Core(TM) Ultra 7 165U",
+  "system": "Linux",
+  "python": "3.13.12",
+  "workers": 5,
+  "blas_threads_per_worker": 1,
+  "cache": "initially empty for each run",
+  "time_unit": "wall-clock seconds"
+ },
+ "ws_Z0_L0": {
+  "calibration-free": {
+   "prepare_s": 0.0,
+   "full_fit_s": 136.4,
+   "quick_fit_s": 0.01,
+   "n_levels": 335,
+   "n_slices": 77
+  },
+  "calibration-based": {
+   "prepare_s": 9.6,
+   "full_fit_s": 110.6,
+   "quick_fit_s": 0.02,
+   "n_levels": 335,
+   "n_slices": 77
+  }
+ },
+ "gauss_Z0_L2": {
+  "calibration-free": {
+   "prepare_s": 0.0,
+   "full_fit_s": 41.7,
+   "quick_fit_s": 0.0,
+   "n_levels": 162,
+   "n_slices": 20
+  },
+  "calibration-based": {
+   "prepare_s": 3.2,
+   "full_fit_s": 47.6,
+   "quick_fit_s": 0.0,
+   "n_levels": 162,
+   "n_slices": 20
+  }
+ },
+ "pb_Z0_L4": {
+  "calibration-free": {
+   "prepare_s": 0.0,
+   "full_fit_s": 30.9,
+   "quick_fit_s": 0.0,
+   "n_levels": 110,
+   "n_slices": 11
+  },
+  "calibration-based": {
+   "prepare_s": 2.0,
+   "full_fit_s": 33.7,
+   "quick_fit_s": 0.0,
+   "n_levels": 110,
+   "n_slices": 11
+  }
+ }
+}

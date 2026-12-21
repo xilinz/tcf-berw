@@ -1,0 +1,299 @@
+{
+ "L": 0,
+ "M_R": 4.758193725444,
+ "Z1Z2": 8.0,
+ "J": 1e-10,
+ "hyper": {
+  "method": "calibration-based",
+  "truncation": [
+   15,
+   6
+  ],
+  "floor": 6.584640337410819e-12,
+  "ell_MeV": 5.0,
+  "kappa": 1.2589254117941675,
+  "nuisance_rank": 52,
+  "n_levels": 243,
+  "n_slices": 45,
+  "alerts": [],
+  "t_range": [
+   0.0,
+   1.9290595602481537
+  ],
+  "pole_check": {
+   "pole_count": 151,
+   "compared_count": 113,
+   "shoot_max_MeV": 150.0,
+   "peak_MeV": 51.34725224127221,
+   "skipped_MeV": [],
+   "max_shift_over_sd": 0.07109737809517522
+  },
+  "cal_degree": "auto",
+  "calibration_degrees": [
+   {
+    "omega_MeV": 1.0000000020270923,
+    "degree": 8,
+    "candidates": 17
+   },
+   {
+    "omega_MeV": 1.1184210548987217,
+    "degree": 8,
+    "candidates": 15
+   },
+   {
+    "omega_MeV": 1.236842107770351,
+    "degree": 8,
+    "candidates": 13
+   },
+   {
+    "omega_MeV": 1.3552631606419803,
+    "degree": 10,
+    "candidates": 12
+   },
+   {
+    "omega_MeV": 1.4736842135136097,
+    "degree": 9,
+    "candidates": 11
+   },
+   {
+    "omega_MeV": 1.592105266385239,
+    "degree": 8,
+    "candidates": 10
+   },
+   {
+    "omega_MeV": 1.7105263192568683,
+    "degree": 8,
+    "candidates": 9
+   },
+   {
+    "omega_MeV": 1.8289473721284975,
+    "degree": 9,
+    "candidates": 8
+   },
+   {
+    "omega_MeV": 1.9473684250001269,
+    "degree": 8,
+    "candidates": 8
+   },
+   {
+    "omega_MeV": 2.0657894778717565,
+    "degree": 8,
+    "candidates": 7
+   },
+   {
+    "omega_MeV": 2.184210530743386,
+    "degree": 7,
+    "candidates": 6
+   },
+   {
+    "omega_MeV": 2.3026315836150153,
+    "degree": 7,
+    "candidates": 6
+   },
+   {
+    "omega_MeV": 2.4210526364866447,
+    "degree": 7,
+    "candidates": 6
+   },
+   {
+    "omega_MeV": 2.5394736893582737,
+    "degree": 6,
+    "candidates": 5
+   },
+   {
+    "omega_MeV": 2.657894742229903,
+    "degree": 6,
+    "candidates": 5
+   },
+   {
+    "omega_MeV": 2.7763157951015325,
+    "degree": 5,
+    "candidates": 4
+   },
+   {
+    "omega_MeV": 2.8947368479731614,
+    "degree": 5,
+    "candidates": 4
+   },
+   {
+    "omega_MeV": 3.013157900844791,
+    "degree": 5,
+    "candidates": 4
+   },
+   {
+    "omega_MeV": 3.13157895371642,
+    "degree": 5,
+    "candidates": 4
+   },
+   {
+    "omega_MeV": 3.250000006588049,
+    "degree": 3,
+    "candidates": 3
+   },
+   {
+    "omega_MeV": 3.368421059459679,
+    "degree": 3,
+    "candidates": 3
+   },
+   {
+    "omega_MeV": 3.4868421123313085,
+    "degree": 4,
+    "candidates": 3
+   },
+   {
+    "omega_MeV": 3.605263165202938,
+    "degree": 4,
+    "candidates": 3
+   },
+   {
+    "omega_MeV": 3.7236842180745673,
+    "degree": 4,
+    "candidates": 3
+   },
+   {
+    "omega_MeV": 3.842105270946197,
+    "degree": 3,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 3.9605263238178265,
+    "degree": 3,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 4.078947376689456,
+    "degree": 3,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 4.197368429561085,
+    "degree": 3,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 4.315789482432715,
+    "degree": 3,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 4.434210535304343,
+    "degree": 3,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 4.552631588175973,
+    "degree": 3,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 4.671052641047602,
+    "degree": 3,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 4.789473693919231,
+    "degree": 2,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 4.90789474679086,
+    "degree": 2,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 5.026315799662489,
+    "degree": 2,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 5.144736852534119,
+    "degree": 2,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 5.263157905405748,
+    "degree": 2,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 5.381578958277378,
+    "degree": 2,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 5.500000011149007,
+    "degree": 2,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 5.6184210640206365,
+    "degree": 2,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 5.736842116892267,
+    "degree": 2,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 5.855263169763896,
+    "degree": 2,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 5.973684222635525,
+    "degree": 2,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 6.092105275507153,
+    "degree": 2,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 6.210526328378783,
+    "degree": 2,
+    "candidates": 0
+   }
+  ],
+  "J": 1e-10,
+  "A": 4625009707842110.0,
+  "A_step": 16.0,
+  "r": 0.01,
+  "rho": 0.03,
+  "cv_loss": 1840.7807174932648,
+  "n_cv_evals": 5445,
+  "on_edge": {
+   "J": false,
+   "A": false,
+   "r": false,
+   "rho": false
+  },
+  "n_reselected": 10
+ },
+ "probes_MeV": [
+  10.0,
+  20.0,
+  30.0
+ ],
+ "K": [
+  0.1774160169931494,
+  0.39883625642354514,
+  0.6392127207157344
+ ],
+ "band": [
+  2.7744441454947716e-10,
+  9.172736080388937e-11,
+  1.1241211711037353e-10
+ ],
+ "post_sd": [
+  2.3606275061135643e-10,
+  1.863436933269332e-10,
+  9.251434116896125e-11
+ ],
+ "phase_deg": [
+  124.32580357552439,
+  95.16129526988426,
+  78.19869735008987
+ ]
+}

@@ -1,0 +1,138 @@
+{
+ "L": 0,
+ "M_R": 4.758193725444,
+ "Z1Z2": 4.0,
+ "J": 1e-09,
+ "hyper": {
+  "method": "calibration-based",
+  "truncation": [
+   15,
+   6
+  ],
+  "floor": 4.0084449997058015e-12,
+  "ell_MeV": 5.0,
+  "kappa": 2.511886431509581,
+  "nuisance_rank": 37,
+  "n_levels": 78,
+  "n_slices": 12,
+  "alerts": [
+   "50 levels on 8 of 20 trap frequencies dropped: no calibration slice. Each calibration window requires at least 3 level(s). Excluded calibration frequencies (MeV): 6.68421, 7.15789, 7.63158, 8.10526, 8.57895, 9.05263, 9.52632, 10",
+   "179 levels (40.83-119.6 MeV) outside the window |Q_E| <= q_max (E_cap = 40 MeV) dropped",
+   "cross-validated choice at the edge of its grid: noise level J = 1e-09 (see tb.cv_table(res))"
+  ],
+  "t_range": [
+   0.0,
+   1.9290595602481537
+  ],
+  "pole_check": {
+   "pole_count": 151,
+   "compared_count": 113,
+   "shoot_max_MeV": 150.0,
+   "peak_MeV": 49.628981818096975,
+   "skipped_MeV": [],
+   "max_shift_over_sd": 0.0035915751843352303
+  },
+  "cal_degree": "auto",
+  "calibration_degrees": [
+   {
+    "omega_MeV": 1.0000000020270923,
+    "degree": 9,
+    "candidates": 17
+   },
+   {
+    "omega_MeV": 1.4736842135136097,
+    "degree": 8,
+    "candidates": 11
+   },
+   {
+    "omega_MeV": 1.9473684250001269,
+    "degree": 9,
+    "candidates": 8
+   },
+   {
+    "omega_MeV": 2.4210526364866447,
+    "degree": 7,
+    "candidates": 6
+   },
+   {
+    "omega_MeV": 2.8947368479731614,
+    "degree": 5,
+    "candidates": 4
+   },
+   {
+    "omega_MeV": 3.368421059459679,
+    "degree": 4,
+    "candidates": 3
+   },
+   {
+    "omega_MeV": 3.842105270946197,
+    "degree": 4,
+    "candidates": 3
+   },
+   {
+    "omega_MeV": 4.315789482432715,
+    "degree": 3,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 4.789473693919231,
+    "degree": 3,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 5.263157905405748,
+    "degree": 2,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 5.736842116892267,
+    "degree": 2,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 6.210526328378783,
+    "degree": 2,
+    "candidates": 0
+   }
+  ],
+  "J": 1e-09,
+  "A": 379651563877.7587,
+  "A_step": 12.0,
+  "r": 0.02,
+  "rho": 0.003,
+  "cv_loss": 39692053.88908737,
+  "n_cv_evals": 5445,
+  "on_edge": {
+   "J": true,
+   "A": false,
+   "r": false,
+   "rho": false
+  },
+  "n_reselected": 8
+ },
+ "probes_MeV": [
+  10.0,
+  20.0,
+  30.0
+ ],
+ "K": [
+  0.08341021652361566,
+  0.27473074191871366,
+  0.46169972421375083
+ ],
+ "band": [
+  9.13576992375788e-09,
+  1.7370324656890422e-08,
+  1.1071246074937939e-08
+ ],
+ "post_sd": [
+  8.142293612908672e-10,
+  6.018500748789702e-10,
+  6.891635136183776e-10
+ ],
+ "phase_deg": [
+  121.91536047093723,
+  100.66910059076552,
+  88.74193957221736
+ ]
+}

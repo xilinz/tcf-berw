@@ -1,0 +1,65 @@
+{
+ "L": 0,
+ "M_R": 4.758193725444,
+ "Z1Z2": 0.0,
+ "J": 0.0,
+ "hyper": {
+  "method": "calibration-free",
+  "truncation": [
+   15,
+   6
+  ],
+  "floor": null,
+  "ell_MeV": null,
+  "kappa": null,
+  "nuisance_rank": 0,
+  "n_levels": 271,
+  "n_slices": 51,
+  "alerts": [
+   "cross-validated choice at the edge of its grid: trap decay rate rho = 1 (see tb.cv_table(res))"
+  ],
+  "t_range": [
+   0.0,
+   1.9290595602481537
+  ],
+  "J": 0.0,
+  "A": 74152287.6504691,
+  "A_step": 8.0,
+  "r": 0.01,
+  "rho": 1.0,
+  "cv_loss": 1401004002555.8071,
+  "n_cv_evals": 5445,
+  "on_edge": {
+   "J": false,
+   "A": false,
+   "r": false,
+   "rho": true
+  },
+  "n_reselected": 13
+ },
+ "probes_MeV": [
+  10.0,
+  20.0,
+  30.0
+ ],
+ "K": [
+  -0.1038863926655938,
+  0.246423653997487,
+  0.6362222667619473
+ ],
+ "band": [
+  7.44818871818952e-10,
+  1.237811099413238e-10,
+  7.8909070617674e-10
+ ],
+ "post_sd": [
+  2.1391240599206836e-15,
+  1.5843417172050292e-15,
+  1.189425382402982e-15
+ ],
+ "phase_deg": [
+  98.50804625686686,
+  75.91448929942517,
+  62.12390013535407
+ ]
+}

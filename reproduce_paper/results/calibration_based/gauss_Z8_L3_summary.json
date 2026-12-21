@@ -1,0 +1,146 @@
+{
+ "L": 3,
+ "M_R": 4.758193725444,
+ "Z1Z2": 8.0,
+ "J": 1e-09,
+ "hyper": {
+  "method": "calibration-based",
+  "truncation": [
+   15,
+   6
+  ],
+  "floor": 4.718742838187012e-11,
+  "ell_MeV": 0.5,
+  "kappa": 1.0,
+  "nuisance_rank": 37,
+  "n_levels": 129,
+  "n_slices": 14,
+  "alerts": [
+   "cross-validated choice at the edge of its grid: noise level J = 1e-09 (see tb.cv_table(res))"
+  ],
+  "t_range": [
+   0.0,
+   1.9290595602481537
+  ],
+  "pole_check": {
+   "pole_count": 151,
+   "compared_count": 113,
+   "shoot_max_MeV": 150.0,
+   "peak_MeV": 44.424176116676506,
+   "skipped_MeV": [],
+   "max_shift_over_sd": 0.4683053392735685
+  },
+  "cal_degree": "auto",
+  "calibration_degrees": [
+   {
+    "omega_MeV": 1.0000000020270923,
+    "degree": 12,
+    "candidates": 13
+   },
+   {
+    "omega_MeV": 1.1184210548987217,
+    "degree": 10,
+    "candidates": 11
+   },
+   {
+    "omega_MeV": 1.236842107770351,
+    "degree": 10,
+    "candidates": 9
+   },
+   {
+    "omega_MeV": 1.3552631606419803,
+    "degree": 8,
+    "candidates": 8
+   },
+   {
+    "omega_MeV": 1.4736842135136097,
+    "degree": 8,
+    "candidates": 6
+   },
+   {
+    "omega_MeV": 1.592105266385239,
+    "degree": 7,
+    "candidates": 5
+   },
+   {
+    "omega_MeV": 1.7105263192568683,
+    "degree": 8,
+    "candidates": 5
+   },
+   {
+    "omega_MeV": 1.8289473721284975,
+    "degree": 8,
+    "candidates": 4
+   },
+   {
+    "omega_MeV": 1.9473684250001269,
+    "degree": 7,
+    "candidates": 3
+   },
+   {
+    "omega_MeV": 2.0657894778717565,
+    "degree": 7,
+    "candidates": 3
+   },
+   {
+    "omega_MeV": 2.184210530743386,
+    "degree": 6,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 2.3026315836150153,
+    "degree": 6,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 2.4210526364866447,
+    "degree": 5,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 2.5394736893582737,
+    "degree": 5,
+    "candidates": 0
+   }
+  ],
+  "J": 1e-09,
+  "A": 32.84010050943214,
+  "A_step": 0.0,
+  "r": 0.1,
+  "rho": 0.1,
+  "cv_loss": 1916819.7990362374,
+  "n_cv_evals": 5445,
+  "on_edge": {
+   "J": true,
+   "A": false,
+   "r": false,
+   "rho": false
+  },
+  "n_reselected": 5
+ },
+ "probes_MeV": [
+  10.0,
+  20.0,
+  30.0
+ ],
+ "K": [
+  16.445421214746553,
+  26.670909569724202,
+  42.33277898990502
+ ],
+ "band": [
+  2.4590241459601253e-06,
+  2.690286075584894e-07,
+  1.310183635216325e-07
+ ],
+ "post_sd": [
+  3.381703302847095e-07,
+  2.724555552862813e-07,
+  2.715251779032172e-07
+ ],
+ "phase_deg": [
+  0.07399147677370316,
+  0.7735144185400028,
+  2.448600843912389
+ ]
+}

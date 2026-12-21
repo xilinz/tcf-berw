@@ -1,0 +1,226 @@
+{
+ "L": 1,
+ "M_R": 4.758193725444,
+ "Z1Z2": 0.0,
+ "J": 1e-10,
+ "hyper": {
+  "method": "calibration-based",
+  "truncation": [
+   15,
+   6
+  ],
+  "floor": 5.785856526121772e-12,
+  "ell_MeV": 3.0,
+  "kappa": 1.4125375446227548,
+  "nuisance_rank": 77,
+  "n_levels": 207,
+  "n_slices": 30,
+  "alerts": [
+   "cross-validated choice at the edge of its grid: prior amplitude A = 1.17e+20, trap decay rate rho = 0.0001 (see tb.cv_table(res))"
+  ],
+  "t_range": [
+   0.0,
+   1.9290595602481537
+  ],
+  "pole_check": {
+   "pole_count": 151,
+   "compared_count": 113,
+   "shoot_max_MeV": 150.0,
+   "peak_MeV": 48.17673811980045,
+   "skipped_MeV": [],
+   "max_shift_over_sd": 0.026362174691782387
+  },
+  "cal_degree": "auto",
+  "calibration_degrees": [
+   {
+    "omega_MeV": 1.0000000020270923,
+    "degree": 8,
+    "candidates": 16
+   },
+   {
+    "omega_MeV": 1.1184210548987217,
+    "degree": 9,
+    "candidates": 14
+   },
+   {
+    "omega_MeV": 1.236842107770351,
+    "degree": 9,
+    "candidates": 12
+   },
+   {
+    "omega_MeV": 1.3552631606419803,
+    "degree": 10,
+    "candidates": 11
+   },
+   {
+    "omega_MeV": 1.4736842135136097,
+    "degree": 10,
+    "candidates": 10
+   },
+   {
+    "omega_MeV": 1.592105266385239,
+    "degree": 9,
+    "candidates": 9
+   },
+   {
+    "omega_MeV": 1.7105263192568683,
+    "degree": 8,
+    "candidates": 8
+   },
+   {
+    "omega_MeV": 1.8289473721284975,
+    "degree": 8,
+    "candidates": 7
+   },
+   {
+    "omega_MeV": 1.9473684250001269,
+    "degree": 8,
+    "candidates": 6
+   },
+   {
+    "omega_MeV": 2.0657894778717565,
+    "degree": 8,
+    "candidates": 6
+   },
+   {
+    "omega_MeV": 2.184210530743386,
+    "degree": 7,
+    "candidates": 5
+   },
+   {
+    "omega_MeV": 2.3026315836150153,
+    "degree": 7,
+    "candidates": 5
+   },
+   {
+    "omega_MeV": 2.4210526364866447,
+    "degree": 6,
+    "candidates": 4
+   },
+   {
+    "omega_MeV": 2.5394736893582737,
+    "degree": 6,
+    "candidates": 4
+   },
+   {
+    "omega_MeV": 2.657894742229903,
+    "degree": 6,
+    "candidates": 4
+   },
+   {
+    "omega_MeV": 2.7763157951015325,
+    "degree": 5,
+    "candidates": 3
+   },
+   {
+    "omega_MeV": 2.8947368479731614,
+    "degree": 5,
+    "candidates": 3
+   },
+   {
+    "omega_MeV": 3.013157900844791,
+    "degree": 5,
+    "candidates": 3
+   },
+   {
+    "omega_MeV": 3.13157895371642,
+    "degree": 4,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 3.250000006588049,
+    "degree": 4,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 3.368421059459679,
+    "degree": 4,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 3.4868421123313085,
+    "degree": 4,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 3.605263165202938,
+    "degree": 4,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 3.7236842180745673,
+    "degree": 3,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 3.842105270946197,
+    "degree": 3,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 3.9605263238178265,
+    "degree": 3,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 4.078947376689456,
+    "degree": 3,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 4.197368429561085,
+    "degree": 3,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 4.315789482432715,
+    "degree": 3,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 4.434210535304343,
+    "degree": 3,
+    "candidates": 0
+   }
+  ],
+  "J": 1e-10,
+  "A": 1.1724539570111519e+20,
+  "A_step": 20.0,
+  "r": 0.03,
+  "rho": 0.0001,
+  "cv_loss": 628.0135935728231,
+  "n_cv_evals": 5445,
+  "on_edge": {
+   "J": false,
+   "A": true,
+   "r": false,
+   "rho": true
+  },
+  "n_reselected": 14
+ },
+ "probes_MeV": [
+  10.0,
+  20.0,
+  30.0
+ ],
+ "K": [
+  0.12927964883281773,
+  0.4978455129816996,
+  1.2813162499629476
+ ],
+ "band": [
+  7.902698943697502e-10,
+  6.769141621111917e-10,
+  5.846792130061363e-10
+ ],
+ "post_sd": [
+  4.985166365033842e-10,
+  2.112025444388967e-10,
+  1.7129237934328533e-10
+ ],
+ "phase_deg": [
+  68.89277389117154,
+  62.27544359536957,
+  53.636339432685276
+ ]
+}

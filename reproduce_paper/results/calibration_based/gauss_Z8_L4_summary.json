@@ -1,0 +1,131 @@
+{
+ "L": 4,
+ "M_R": 4.758193725444,
+ "Z1Z2": 8.0,
+ "J": 1e-12,
+ "hyper": {
+  "method": "calibration-based",
+  "truncation": [
+   15,
+   6
+  ],
+  "floor": 2.044881149661981e-10,
+  "ell_MeV": 1.0,
+  "kappa": 1.0,
+  "nuisance_rank": 22,
+  "n_levels": 107,
+  "n_slices": 11,
+  "alerts": [
+   "Reducing the background sum from 151 to 113 poles changes the matched response by up to 1.66 calibration standard deviations. Check a larger pole_count."
+  ],
+  "t_range": [
+   0.0,
+   1.9290595602481537
+  ],
+  "pole_check": {
+   "pole_count": 151,
+   "compared_count": 113,
+   "shoot_max_MeV": 150.0,
+   "peak_MeV": 44.01844232136565,
+   "skipped_MeV": [],
+   "max_shift_over_sd": 1.6585177309401138
+  },
+  "cal_degree": "auto",
+  "calibration_degrees": [
+   {
+    "omega_MeV": 1.0000000020270923,
+    "degree": 8,
+    "candidates": 11
+   },
+   {
+    "omega_MeV": 1.1184210548987217,
+    "degree": 11,
+    "candidates": 9
+   },
+   {
+    "omega_MeV": 1.236842107770351,
+    "degree": 8,
+    "candidates": 8
+   },
+   {
+    "omega_MeV": 1.3552631606419803,
+    "degree": 8,
+    "candidates": 6
+   },
+   {
+    "omega_MeV": 1.4736842135136097,
+    "degree": 8,
+    "candidates": 5
+   },
+   {
+    "omega_MeV": 1.592105266385239,
+    "degree": 8,
+    "candidates": 4
+   },
+   {
+    "omega_MeV": 1.7105263192568683,
+    "degree": 8,
+    "candidates": 3
+   },
+   {
+    "omega_MeV": 1.8289473721284975,
+    "degree": 7,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 1.9473684250001269,
+    "degree": 7,
+    "candidates": 2
+   },
+   {
+    "omega_MeV": 2.0657894778717565,
+    "degree": 6,
+    "candidates": 0
+   },
+   {
+    "omega_MeV": 2.184210530743386,
+    "degree": 6,
+    "candidates": 0
+   }
+  ],
+  "J": 1e-12,
+  "A": 293.61929960843355,
+  "A_step": 0.0,
+  "r": 0.03,
+  "rho": 0.001,
+  "cv_loss": 714439563.4656851,
+  "n_cv_evals": 5445,
+  "on_edge": {
+   "J": false,
+   "A": false,
+   "r": false,
+   "rho": false
+  },
+  "n_reselected": 5
+ },
+ "probes_MeV": [
+  10.0,
+  20.0,
+  30.0
+ ],
+ "K": [
+  143.41683917437229,
+  236.4488285459986,
+  379.7807880611328
+ ],
+ "band": [
+  3.197115225684765e-05,
+  3.2435157149913068e-06,
+  2.0695570437189664e-06
+ ],
+ "post_sd": [
+  2.1698570794977144e-09,
+  1.303662980492209e-09,
+  1.2790107514162208e-09
+ ],
+ "phase_deg": [
+  0.004123467412383697,
+  0.08336578285953282,
+  0.3828795071322344
+ ]
+}

@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, together with the paper that describes the method."
+title: "tcf-berw: trap-contamination-free BERW extraction of neutral and charged two-cluster scattering from trapped spectra"
+authors:
+  - family-names: Zhang
+    given-names: Xilin
+    email: zhangx@frib.msu.edu
+    orcid: https://orcid.org/0000-0001-9278-5359
+version: 1.0.0
+date-released: 2026-12-21
+repository-code: "https://github.com/xilinz/tcf-berw"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Charged-particle scattering from trapped spectra: a data-driven generalization of trap-contamination-free BERW"
+  authors:
+    - family-names: Zhang
+      given-names: Hantao
+    - family-names: Bai
+      given-names: Dong
+    - family-names: Zhang
+      given-names: Xilin
+      orcid: https://orcid.org/0000-0001-9278-5359
+    - family-names: Ren
+      given-names: Zhongzhou
+  identifiers:
+    - type: other
+      value: "arXiv:2509.11072"
+  url: "https://arxiv.org/abs/2509.11072"

@@ -1,0 +1,21 @@
+# Source distribution = the repository: package, tests, examples, documentation, the paper's input data and the
+# reproduction scripts with their stored results (the wheel contains only the package and its pole sets).
+include README.md LICENSE CITATION.cff environment.yml pyproject.toml MANIFEST.in
+graft tcf_berw
+graft tests
+graft examples
+graft docs
+graft data/levels
+graft data/calibration
+graft reproduce_paper
+graft scripts/calwin
+graft scripts/uq_checks
+include scripts/check_archives.py scripts/make_api_reference.py CHANGELOG.md CONTRIBUTING.md data/README.md
+# outputs and scratch that are not part of the release
+prune data/calibration/green
+# the inputs of reproduce_paper/calibration_range.py
+include data/calibration/green/L1_Z0_R*.npz
+prune data/calibration/mesh_backup
+prune reproduce_paper/output
+prune tests/.pytest_cache
+global-exclude __pycache__ *.py[cod] .ipynb_checkpoints

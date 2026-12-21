@@ -1,0 +1,122 @@
+{
+ "ws_Z0_L0": {
+  "n": 295,
+  "omega_min": 1.0000000020270923,
+  "omega_max": 6.92105264560856,
+  "naive_median": 0.48697133323911146,
+  "naive_max": 4.410197706578941,
+  "naive_lowest_omega_max": 0.09452105244255904,
+  "naive_lowest_omega_median": 0.08432261788993856,
+  "rel_K_naive_median": 0.06068699648924547,
+  "extr_median": 1.0389911153652065e-08,
+  "extr_max": 1.2792773418368597e-07
+ },
+ "ws_Z0_L1": {
+  "n": 222,
+  "omega_min": 1.0000000020270923,
+  "omega_max": 4.434210535304343,
+  "naive_median": 0.6839340200616348,
+  "naive_max": 3.8799797602503645,
+  "naive_lowest_omega_max": 0.9975222092373173,
+  "naive_lowest_omega_median": 0.13950647046073072,
+  "rel_K_naive_median": 0.05498915779837327,
+  "extr_median": 2.2224526219360996e-08,
+  "extr_max": 3.8749590203224216e-06
+ },
+ "ws_Z0_L2": {
+  "n": 173,
+  "omega_min": 1.0000000020270923,
+  "omega_max": 3.250000006588049,
+  "naive_median": 0.24604441308318314,
+  "naive_max": 1.1677785780838406,
+  "naive_lowest_omega_max": 0.10738744599598249,
+  "naive_lowest_omega_median": 0.08834501685325336,
+  "rel_K_naive_median": 0.012929170670189394,
+  "extr_median": 6.792333806515671e-09,
+  "extr_max": 3.534307779773371e-08
+ },
+ "ws_Z0_L3": {
+  "n": 138,
+  "omega_min": 1.0000000020270923,
+  "omega_max": 2.657894742229903,
+  "naive_median": 0.06484071878880115,
+  "naive_max": 0.28686642624393244,
+  "naive_lowest_omega_max": 0.039768554528436084,
+  "naive_lowest_omega_median": 0.028026493957071352,
+  "rel_K_naive_median": 0.013672145368126554,
+  "extr_median": 5.760057320003398e-09,
+  "extr_max": 2.171049118260271e-08
+ },
+ "ws_Z0_L4": {
+  "n": 111,
+  "omega_min": 1.0000000020270923,
+  "omega_max": 2.184210530743386,
+  "naive_median": 0.018670550131787422,
+  "naive_max": 0.08522172524803295,
+  "naive_lowest_omega_max": 0.01807569337849202,
+  "naive_lowest_omega_median": 0.009020744483578369,
+  "rel_K_naive_median": 0.01754403864367704,
+  "extr_median": 1.007724392820819e-08,
+  "extr_max": 3.003239612553443e-08
+ },
+ "ws_Z8_L0": {
+  "n": 271,
+  "omega_min": 1.0000000020270923,
+  "omega_max": 6.210526328378783,
+  "naive_median": 0.43964875426226513,
+  "naive_max": 3.4957561345238304,
+  "naive_lowest_omega_max": 0.0920090064503114,
+  "naive_lowest_omega_median": 0.08947387453986266,
+  "rel_K_naive_median": 0.011971606514825095,
+  "extr_median": 7.900581522335415e-09,
+  "extr_max": 1.973584460301936e-07
+ },
+ "ws_Z8_L1": {
+  "n": 187,
+  "omega_min": 1.0000000020270923,
+  "omega_max": 3.842105270946197,
+  "naive_median": 0.7133977005905336,
+  "naive_max": 4.799737499019486,
+  "naive_lowest_omega_max": 0.6089245352302726,
+  "naive_lowest_omega_median": 0.2127817581812792,
+  "rel_K_naive_median": 0.009582060460120001,
+  "extr_median": 1.1764939245040296e-08,
+  "extr_max": 8.269230704627262e-07
+ },
+ "ws_Z8_L2": {
+  "n": 166,
+  "omega_min": 1.0000000020270923,
+  "omega_max": 3.250000006588049,
+  "naive_median": 0.22188507637497423,
+  "naive_max": 1.068441639843897,
+  "naive_lowest_omega_max": 0.09693523242326307,
+  "naive_lowest_omega_median": 0.08427090424793704,
+  "rel_K_naive_median": 0.01096701758706592,
+  "extr_median": 6.720298983964312e-09,
+  "extr_max": 2.4326155312337505e-08
+ },
+ "ws_Z8_L3": {
+  "n": 131,
+  "omega_min": 1.0000000020270923,
+  "omega_max": 2.5394736893582737,
+  "naive_median": 0.05195596763230981,
+  "naive_max": 0.23998900911186638,
+  "naive_lowest_omega_max": 0.036862860029231115,
+  "naive_lowest_omega_median": 0.022794417258310773,
+  "rel_K_naive_median": 0.013583673027801835,
+  "extr_median": 2.529915832383267e-09,
+  "extr_max": 1.2956405726072262e-08
+ },
+ "ws_Z8_L4": {
+  "n": 107,
+  "omega_min": 1.0000000020270923,
+  "omega_max": 2.184210530743386,
+  "naive_median": 0.015273535950768746,
+  "naive_max": 0.07703451291160945,
+  "naive_lowest_omega_max": 0.015273535950768746,
+  "naive_lowest_omega_median": 0.006780719993244588,
+  "rel_K_naive_median": 0.01937425732987874,
+  "extr_median": 1.7263076301787805e-08,
+  "extr_max": 2.7113159717373492e-08
+ }
+}

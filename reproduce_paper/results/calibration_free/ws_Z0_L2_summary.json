@@ -1,0 +1,66 @@
+{
+ "L": 2,
+ "M_R": 4.758193725444,
+ "Z1Z2": 0.0,
+ "J": 0.0,
+ "hyper": {
+  "method": "calibration-free",
+  "truncation": [
+   15,
+   6
+  ],
+  "floor": null,
+  "ell_MeV": null,
+  "kappa": null,
+  "nuisance_rank": 0,
+  "n_levels": 321,
+  "n_slices": 77,
+  "alerts": [
+   "800 levels (40.03-119.8 MeV) outside the window |Q_E| <= q_max (E_cap = 40 MeV) dropped",
+   "cross-validated choice at the edge of its grid: prior amplitude A = 2.86e+20, energy decay rate r = 0.005 (see tb.cv_table(res))"
+  ],
+  "t_range": [
+   0.0,
+   1.9290595602481537
+  ],
+  "J": 0.0,
+  "A": 2.8637350163111933e+20,
+  "A_step": 20.0,
+  "r": 0.005,
+  "rho": 0.003,
+  "cv_loss": 7006304822846.645,
+  "n_cv_evals": 5445,
+  "on_edge": {
+   "J": false,
+   "A": true,
+   "r": true,
+   "rho": false
+  },
+  "n_reselected": 51
+ },
+ "probes_MeV": [
+  10.0,
+  20.0,
+  30.0
+ ],
+ "K": [
+  1.2495479331923762,
+  2.16905432745179,
+  3.7393424069338526
+ ],
+ "band": [
+  3.044017815648157e-08,
+  1.134208001853321e-08,
+  5.421946516646782e-09
+ ],
+ "post_sd": [
+  1.1690541569351457e-14,
+  7.682444092390866e-15,
+  6.3916352421832806e-15
+ ],
+ "phase_deg": [
+  7.365164326869222,
+  22.84225643775297,
+  33.95320153652273
+ ]
+}
