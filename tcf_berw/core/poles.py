@@ -182,8 +182,9 @@ def exact_U_BERW(E, w_trap, mass_R, L):
 
         U_BERW(E) = (-1)^(L+1) (2/b)^(2L+1) Gamma((2L+3)/4 - E/(2w)) / Gamma((1-2L)/4 - E/(2w)),   b = (mass_R w)^(-1/2),
 
-    with poles at the oscillator levels E_n = (2n + L + 3/2) w.  Not used by the extraction (which uses the pole sum U0
-    plus the calibration); a reference for checks.  Verified against the exact K of the R = 1 fm calibration at its
+    with poles at the oscillator levels E_n = (2n + L + 3/2) w. The default neutral extraction evaluates
+    this function at the trapped levels. The calibration-based method uses U0 plus the interpolated
+    correction instead. Verified against the exact K of the R = 1 fm calibration at its
     trapped levels: the difference is the trap contamination and vanishes as omega -> 0 for L = 0..4.
     """
     b_ho = 1.0 / np.sqrt(mass_R * w_trap)

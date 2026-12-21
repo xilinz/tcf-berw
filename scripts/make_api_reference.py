@@ -4,6 +4,10 @@ Run python scripts/make_api_reference.py with --check to detect stale output.
 """
 import argparse
 import ast
+import io
+import re
+import textwrap
+import tokenize
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +40,76 @@ def signature(node, constants):
     return ast.unparse(node.args)
 
 
+def call_block(name, args):
+    """Break long signatures only at commas separating top-level arguments."""
+    call = f"{name}({args})"
+    if len(call) > 88:
+        depth = start = 0
+        parts = []
+        for token in tokenize.generate_tokens(io.StringIO(args).readline):
+            if token.type != tokenize.OP:
+                continue
+            if token.string in "([{":
+                depth += 1
+            elif token.string in ")]}":
+                depth -= 1
+            elif token.string == "," and not depth:
+                parts.append(args[start:token.end[1]].strip())
+                start = token.end[1]
+        parts.append(args[start:].strip())
+        call = f"{name}(\n    " + "\n    ".join(parts) + "\n)"
+    return ["```text", call, "```", ""]
+
+
+FIELD = re.compile(r"^(\w+(?:, \w+)*) +: +(.+)$")
+
+
+def documentation(doc):
+    """Make field descriptions reflow on narrow screens. Preserve aligned examples."""
+    lines = doc.splitlines()
+    output = []
+    i = 0
+    while i < len(lines):
+        field = FIELD.match(lines[i])
+        if field:
+            name, content = field.groups()
+            i += 1
+            while i < len(lines) and lines[i].startswith(" "):
+                content += " " + lines[i].strip()
+                i += 1
+            content = content.replace("*", r"\*").replace("<", "&lt;")
+            content = content.replace("docs/CAL_WINDOW_STUDY.md", "[calibration-window study](CAL_WINDOW_STUDY.md)")
+            output.extend(textwrap.wrap(
+                f"- `{name}` — {content}", width=96, subsequent_indent="  ",
+                break_long_words=False, break_on_hyphens=False,
+            ))
+            continue
+        if not lines[i]:
+            i += 1
+            continue
+        start = i
+        while i < len(lines) and lines[i] and not FIELD.match(lines[i]):
+            i += 1
+        block = lines[start:i]
+        if output and output[-1]:
+            output.append("")
+        if len(block) == 2 and set(block[1]) == {"-"}:
+            output.extend([f"**{block[0]}**", ""])
+        elif block[0].startswith("- "):
+            output.extend([*block, ""])
+        elif any(line.startswith(" ") or "   " in line for line in block):
+            output.append("```text")
+            for line in block:
+                output.extend(textwrap.wrap(line, 88, break_long_words=False, break_on_hyphens=False))
+            output.extend(["```", ""])
+        else:
+            output.extend([line.replace("*", r"\*").replace("<", "&lt;") for line in block])
+            output.append("")
+    if output and output[-1]:
+        output.append("")
+    return output
+
+
 def describe(name, path, prefix):
     src = path.read_text(encoding="utf-8")
     body = ast.parse(src).body
@@ -47,12 +121,14 @@ def describe(name, path, prefix):
             "System", "CalibrationData", "SeparableCalibration", "Local", "Nonlocal", "PereyBuck", "Separable"}:
         fields = [n for n in node.body if isinstance(n, ast.AnnAssign)]
         args = [n.target.id + ("=" + ast.unparse(n.value) if n.value else "") for n in fields]
-        lines.extend(["```text", f"{prefix}{name}({', '.join(args)})", "```", ""])
+        lines.extend(call_block(prefix + name, ", ".join(args)))
     if isinstance(node, ast.FunctionDef):
-        lines.extend(["```text", f"{prefix}{name}({signature(node, constants)})", "```", ""])
+        lines.extend(call_block(prefix + name, signature(node, constants)))
     doc = ast.get_docstring(node)
     if doc:
-        lines.extend(["```text", doc, "```", ""])
+        lines.extend(documentation(doc))
+    if name in {"fit", "calibrate"}:
+        lines.extend(["See [calibration settings](USER_GUIDE.md#calibration-settings) for the benchmark preset.", ""])
     if isinstance(node, ast.ClassDef):
         for method in node.body:
             if not isinstance(method, ast.FunctionDef) or method.name.startswith("_"):

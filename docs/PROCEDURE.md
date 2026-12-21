@@ -5,54 +5,69 @@ trap dependence of the interaction. Sections S1–S3 of the Supplemental Materia
 derive the equations. See [Statistics in plain language](STATISTICS_IN_PLAIN_LANGUAGE.md)
 for an introduction to the statistical methods.
 
-For a calibrated spectrum, the quantization condition at each retained level gives
+Write $y_i=\mathcal K_{\rm raw}(E_i,\omega_i)$ for the raw response at
+retained application level $i$ (`Problem.R` in Python). For a calibrated
+spectrum the quantization condition gives
 
 $$
-R_i=U_0(E_i,\omega_i)+U_{\rm corr}(E_i,\omega_i)
-=\mathcal K(E_i)+\sum_{a\ge0,b\ge1} b^S_{ab} E_i^a \omega_i^{2b}.
+y_i=U_0(E_i,\omega_i)+U_{\rm corr}(E_i,\omega_i)
+=\mathcal K(E_i)+\sum_{a\ge 0,\,b\ge 1} b^S_{ab} E_i^a \omega_i^{2b}.
 $$
 
-The terms with positive powers of the trap frequency describe the trap
-contamination. The terms independent of frequency yield the free-space
-function. The neutral default evaluates the analytic BERW function directly for $R_i$.
+The positive powers of frequency describe trap contamination. The
+frequency-independent part gives the free-space function. The neutral
+default evaluates the analytic BERW function directly for $y_i$.
 
 ## 1. Inputs and fixed settings
 
-| item | value |
-|---|---|
-| data | table of (omega_i, E_i) in MeV, one channel (one L, below other thresholds, CM energy removed); at least three retained trap frequencies (merged when equal to 1e-9) |
-| system | L, reduced mass mu (M_R = mu c^2 / hbar c), Z1 Z2 |
-| fit window | \|E\| <= E_cap = 40 MeV; bound states (E < 0) included when the calibration covers them |
-| units | natural units (fm): Q_E = 2 M_R E = k^2 (fm^-2), q proportional to omega^2, response K_raw in fm^-(2L+1) |
-| truncation orders | T_a(t_E) q^b with a <= 15, b <= 6 (default; `fit(..., truncation=(a_max, b_max))`) |
+- Supply pairs $(\omega_i,E_i)$ in MeV for one elastic channel with angular
+  momentum $L$. Remove the center-of-mass energy. Frequencies equal within
+  a relative tolerance of $10^{-9}$ are merged. At least three must remain.
+- Specify the reduced mass and charge product $Z_1Z_2$. In natural units the
+  reduced mass `M_R` is in $\mathrm{fm}^{-1}$, $Q_E=2M_R E=k^2$ is in
+  $\mathrm{fm}^{-2}$ and $y_i$ is in $\mathrm{fm}^{-(2L+1)}$.
+- The default window is $|E_i|\le E_{\rm cap}=40\,\mathrm{MeV}$. For a
+  calibrated fit, the calibration must cover each retained level at its
+  frequency. Check `result.hyper["alerts"]` for exclusions.
 
-Levels on trap frequencies without a calibration slice, or outside the window / calibration coverage, are dropped
-with an alert (`Result.hyper["alerts"]`).  Only the bound state closest to threshold is used (between two
-adjacent bound states the amplitude changes sign, through a pole of K or another singularity); its levels are found by counting: with n + 1 levels below threshold on the lowest
-trap frequency, the n lowest levels of every trap frequency are dropped, whatever their sign, since levels do not
-cross and rise with omega (a tighter trap can lift the shallow bound state above threshold).  The default repulsive calibration has no level below
-threshold. For a calibration-based fit use `tb.match_calibration(levels, system)` (lambda lowered until the lowest
-calibration level reaches the lowest application level on every trap frequency); `fit()` warns before its one-time
-costs when bound-state levels meet a non-attractive calibration.  The energy interval of the expansion is
-[min(0, lowest level used), E_cap].
+Only the bound branch closest to threshold is used. If the lowest frequency
+has $n+1$ negative levels, the code discards the lowest $n$ levels at every
+frequency, including any that become positive. This assumes the levels rise
+without crossing as the trap tightens. Supply all low-lying levels so the
+branch count is meaningful.
 
-## 2. Background U0
+The default repulsive calibration has no negative level. For a calibrated fit
+with bound states, `tb.match_calibration(levels, system)` searches for a strength
+that places the lowest calibration level at or below the lowest application
+level at every frequency. See [bound states](USER_GUIDE.md#bound-states).
 
-U0 is the subtracted pole sum of the trap + point-Coulomb Hamiltonian H = T + mu omega^2 r^2 / 2 + Z1 Z2 alpha / r,
+## 2. Background pole sum
 
-    U0(E; omega) = - sum_{i=1}^{151} R_i / (E - E_i) (E / E_i)^(L+2),
+The background Hamiltonian contains the trap and point Coulomb interaction,
 
-with poles E_i and residues R_i: analytic (harmonic oscillator) for Z1 Z2 = 0; for charged systems from a
-Lagrange-mesh diagonalisation, with shooting-refined energies and residues below 150 MeV (`tcf_berw.background`,
-cached on disk).
+$$
+H_{\rm bg}=T+\tfrac12 M_R\omega^2 r^2+Z_1 Z_2\alpha_{\rm EM}/r.
+$$
 
-The power L+2 removes the first L+2 Taylor terms of each pole at E = 0, including
-the constant. For a neutral system, L+1 subtractions suffice for convergence.
-The extra subtraction reduces the neutral tail from order N^(-1/2) to N^(-3/2)
-for N retained poles at fixed energy and trap frequency. In the S wave the
-calibrated calculation therefore removes the constant and linear terms.
-Calibration determines U_corr. Use the same U0 and pole cutoff in both stages.
-The calibration-free neutral method evaluates the analytic BERW function directly.
+Denote its pole energies by $\epsilon_j$ and residues by $R_j$. The default
+sum retains $N_{\rm pole}=151$ poles at each frequency,
+
+$$
+U_0(E,\omega)=-\sum_{j=1}^{N_{\rm pole}}
+\frac{R_j}{E-\epsilon_j}\left(\frac{E}{\epsilon_j}\right)^{L+2}.
+$$
+
+Neutral poles and residues are analytic. For charged systems the package
+uses Lagrange-mesh diagonalization, refines energies and residues below
+150 MeV by shooting and [caches the results](USER_GUIDE.md#caches).
+
+`System.mu` is the highest Taylor degree removed, $L+1$. Counting from
+degree zero gives $L+2$ subtractions and hence the exponent $L+2$.
+For example, the calibrated S wave removes the constant and linear terms.
+For neutral systems $L+1$ subtractions already suffice for convergence.
+The extra subtraction reduces the neutral tail at fixed energy and frequency
+from order $N_{\rm pole}^{-1/2}$ to $N_{\rm pole}^{-3/2}$. Use the same
+pole prescription in calibration and extraction.
 
 ## 3. Calibration
 
@@ -60,11 +75,17 @@ The standard calibration uses a separable Gaussian form factor of range 1 fm,
 strength 1 and point Coulomb for charged systems. The fit absorbs the calibration
 interaction's trap dependence through the freedom to redistribute analytic terms.
 
-For the standard range, the solver checks the trapped spectrum by varying the
-Lagrange mesh and radial box. For ranges below 0.5 fm the solver instead finds
-the roots of $1+\lambda\langle g|(H_{\rm bg}-E)^{-1}|g\rangle=0$ up to
-$1.1 E_{\rm cap}$ using the trapped Green function. At each calibration level,
-$U_{\rm corr}(E_j)=K_{\rm cal}(E_j)-U_0(E_j)$.
+With `solver="auto"` the standard range uses the Lagrange mesh, with checks
+on the mesh size and radial box. Below 0.5 fm the solver uses the trapped
+Green function to find the roots of
+$1+\lambda\langle g|(H_{\rm bg}-E)^{-1}|g\rangle=0$ up to $1.1 E_{\rm cap}$.
+The 0.5 fm switch selects a solver. Check the
+[level–pole separation](NUMERICS.md#calibration-tcf_berwcalibration-tcf_berwcoreseparable_green-tcf_berwcoreseparable_free_k)
+to assess numerical reliability.
+
+At each calibration level,
+the correction is $U_{\rm corr}(E,\omega)=\mathcal K_{\rm cal}(E)-U_0(E,\omega)$.
+`Calibration.U_cal(E, omega)` evaluates its interpolant at application levels.
 
 ### Transfer and calibration covariance
 
@@ -97,9 +118,8 @@ To specify a final degree, pass an integer as `cal_degree` or `--cal-degree`.
 The guard is included in the point count and never increments this degree.
 A positive degree $d$ requires at least $d+2$ points per retained frequency.
 
-For the principal benchmarks, `cal_degree="paper"` selects automatic degrees
-with at least $L+3$ calibration levels in each window, without extension.
-Use the supplied calibration tables for the published inputs.
+See [calibration settings](USER_GUIDE.md#calibration-settings) for the
+`cal_degree="paper"` preset.
 
 The [calibration-error model](../tcf_berw/protocol/calerr.py) uses the following construction.
 
@@ -118,105 +138,169 @@ The [calibration-error model](../tcf_berw/protocol/calerr.py) uses the following
    points. The residual function at each application energy supplies its error shape.
    Normalize the amplitude with the absolute constant coefficient of the transfer-degree
    projection in the diagnostic variable, denoted by $\widetilde c_0$.
-4. Model correlations between frequencies with a Gaussian kernel of length $\tau$
-   for each order. Select $\tau$ and amplitude $\kappa$ by restricted likelihood
-   from calibration residuals. Use at least one for the amplitude. Common and extended
-   windows form separate covariance groups. A group without residual degrees of freedom
-   borrows the other group's parameters. See the [window study](CAL_WINDOW_STUDY.md).
-5. Factor the correlated covariance as $GG^T$ and add the diagonal variance
+4. For each omitted order, use a Gaussian correlation in frequency with
+   length $\tau$ (`ell_MeV`). Fit $(\widehat\tau,\widehat\kappa)$ jointly by
+   restricted maximum likelihood on calibration residuals. The default grid
+   includes independent frequencies at $\tau=0$ and extends to $10^4$ MeV.
+   It tests 81 logarithmically spaced amplitudes from 0.1 to 10. **After**
+   selection, keep $\widehat\tau$ and use $\kappa=\max(1,\widehat\kappa)$.
+   Restricting the search to amplitudes above one could change the selected
+   correlation length.
+5. Ordinary and extended windows have separate parameter fits and zero
+   cross-group covariance. The coefficient estimates in step 2 can use
+   lower frequencies in either group. A group without residual degrees of
+   freedom borrows the other group's parameters. See the [window study](CAL_WINDOW_STUDY.md).
+6. Write the correlated covariance as $GG^T$, with the amplitude included
+   in $G$. The vector of diagonal variances has entries
    $D_{0,i}=[f\,\widetilde c_0(\omega_i)]^2$.
 
-## 3a. Neutral systems: the calibration-free method (the neutral default)
+## 3a. Calibration-free neutral systems
 
-For Z1Z2 = 0 the full trap U function is the BERW function,
+For $Z_1Z_2=0$, the default method replaces the pole sum and calibration
+with $y_i=U_{\rm BERW}(E_i,\omega_i)$. With oscillator length
+$b_{\rm ho}=(M_R\omega)^{-1/2}$, `core.poles.exact_U_BERW` evaluates
 
-    U_BERW(E) = (-1)^(L+1) (2/b)^(2L+1) Gamma((2L+3)/4 - E/(2 omega)) / Gamma((1-2L)/4 - E/(2 omega)),  b = (mu omega)^(-1/2)
+$$
+U_{\rm BERW}(E,\omega)=(-1)^{L+1}
+\left(\frac{2}{b_{\rm ho}}\right)^{2L+1}
+\frac{\Gamma((2L+3)/4-E/(2\omega))}
+     {\Gamma((1-2L)/4-E/(2\omega))}.
+$$
 
-(`core.poles.exact_U_BERW`), and Secs. 2-3 are replaced by R_i = U_BERW(E_i, omega_i) at every level
-in the window (`extract._berw_inputs`).  The calibration-error model is empty (G of rank 0; D0_i = 1e-30 (R_i^2 + median(|R|)^2), which keeps the variance finite near a zero of R), so J alone carries the remaining error.  No coverage rule applies: trap frequencies with fewer than L + 3
-levels below E_cap are kept and a bound state is used directly (only the one closest to threshold, as in Sec. 3).
-Secs. 4-6 are unchanged.
+There is no calibration coverage cut. The bound-branch selection still applies.
+The correlated factor has zero columns and the rounding variance is
+$D_{0,i}=10^{-30}(y_i^2+\bar y^2)$, where $\bar y=\operatorname{median}_i|y_i|$.
+This gives a finite weight near a zero of the response. The remaining fit
+uses the same procedure as for calibrated data. See the
+[15 neutral comparisons](../reproduce_paper/berw_route.py) in Sec. S7.
 
-Charged systems require the calibration-based method. Neutral systems use the
-analytic BERW function by default. For neutral systems, select
-`method="calibration-based"` when providing calibration inputs. The
-`cal_degree="paper"` preset also selects the calibration-based method.
-Validation on the 15 neutral paper systems: `reproduce_paper/berw_route.py`, Supplement Sec. S7.
+## 4. Fitting the raw data
 
-## 4. Model of the raw data and the fit with Gaussian priors
+Define $E_{\min}=\min(0,\min_i E_i)$ and $\omega_{\max}=\max_i\omega_i$
+over retained application levels. The dimensionless coordinates and design
+matrix are
 
-At the application levels, R_i = (U0 + U_cal)(E_i, omega_i) (in fm^-(2L+1)) is expanded on the terms
+$$
+t_E=2\frac{E-E_{\min}}{E_{\rm cap}-E_{\min}}-1,\qquad
+q=\left(\frac{\omega}{\omega_{\max}}\right)^2,\qquad
+F_{i,(a,b)}=T_a(t_{E_i})q_i^b.
+$$
 
-    R = sum_{a=0}^{a_max} sum_{b=0}^{b_max} c_ab T_a(t_E) q^b + G xi + noise,   q = omega^2 / omega_max^2,
+The default `truncation=(15, 6)` includes all integer pairs from $(0,0)$
+through $a_{\max}=15$ and $b_{\max}=6$. Terms with $b=0$ give the
+free-space function. The remaining terms describe trap contamination.
 
-with (a_max, b_max) = (15, 6) by default (`fit(..., truncation=...)`), xi ~ N(0, I) (eliminated exactly by
-generalized least squares) and noise ~ N(0, D0 + (J median|R|)^2).  The b = 0 terms are K_free; b >= 1 the trap
-contamination.  The seed terms {(0,0), (1,0), (2,0), (0,1), (1,1)} are unregularized; every other coefficient
-has the Gaussian prior c_ab ~ N(0, sigma_ab^2), sigma_ab = A r^a rho^b.  For given (J, A, r, rho) the coefficients
-minimize
+The raw data have mean $F\mathbf c$ and covariance $\Sigma$. Define
+$\bar y=\operatorname{median}_i|y_i|$ for either method. Then
 
-    chi^2(c) = (R - F c)^T Sigma^-1 (R - F c) + sum_{(a,b) not seed} (c_ab / sigma_ab)^2,   Sigma = G G^T + D0 + (J median|R|)^2,
+$$
+D=\operatorname{diag}(\mathbf D_0)+J^2\bar y^2 I,\qquad
+\Sigma=GG^T+D.
+$$
 
-This is the posterior mean under the Gaussian model. The solver retains every term
-in the chosen truncation. It whitens the data with Householder reflectors from
-the QR factorization of `[D^(-1/2) G; I]` and applies QR to the column-scaled
-augmented matrix `[X; diag(1/sigma)]`. If the estimated condition number of the
-triangular factor exceeds 1e8, the solver uses an SVD with a relative cutoff
-of 1e-13. Otherwise it solves the triangular system directly. One refinement
-step uses the residual `R - F c` formed before whitening. These operations use
-double precision.
+Here $G$ multiplies a vector of independent standard Gaussian variables
+that are eliminated by generalized least squares. The additional noise
+scale $J\bar y$ describes residual discrepancies in the fit.
 
-## 5. Choice of (J, A, r, rho)
+The five seed terms $\mathcal S=\{(0,0),(1,0),(2,0),(0,1),(1,1)\}$ have
+no prior. Every other coefficient has a zero-mean Gaussian prior with
+standard deviation $\sigma_{ab}=A r^a\rho^b$. For fixed hyperparameters,
+the posterior mean minimizes
 
-Leave-one-trap-frequency-out cross-validation (`fit.Context.loss`): up to 12 trap frequencies (all if <= 12,
-otherwise 12 spread evenly over the sorted list) are left out in turn; the rest is fitted at (J, A, r, rho) and the
-raw values of the left-out levels are predicted.  The loss (the chi^2 of these predictions) is
+$$
+\chi^2(\mathbf c)=(\mathbf y-F\mathbf c)^T\Sigma^{-1}(\mathbf y-F\mathbf c)
++\sum_{(a,b)\notin\mathcal S}\left(\frac{c_{ab}}{\sigma_{ab}}\right)^2.
+$$
 
-    L = sum_h (R_h - F_h c^(-h))^T (G_h G_h^T + D0_h)^-1 (R_h - F_h c^(-h)),
+The [numerical solver](NUMERICS.md#extraction-tcf_berwprotocol) whitens
+the data and design, adds the prior rows and factorizes the scaled matrix
+by QR. One refinement step uses the residual formed before whitening.
 
-The validation weights use the calibration covariance alone. The predictions depend on J, while the weights used to compare them are fixed.
-Grid (`fit.Grid`): J in {0, 1e-12, 1e-11, 1e-10, 1e-9} (J = 0: the calibration error alone weights the fit); log10(A / A_seed) in {-6, -4, -2, 0, 2, 4, 6, 8, 12, 16, 20}
-with A_seed the largest |c| of the unregularized fit on the seed terms alone; r in {0.005, 0.01, 0.02, 0.03, 0.05, 0.1,
-0.15, 0.2, 0.3, 0.45, 0.7}; rho in {1e-4, 3e-4, 1e-3, 3e-3, 0.01, 0.03, 0.1, 0.3, 1}.  Search (`fit.search`): the
-loss is evaluated on the whole grid and its minimum taken (ties: the first key in itertools order).  The loss has
-several separated local minima.  A choice on a grid edge is reported in `hyper["alerts"]`.
+## 5. Selecting the hyperparameters
+
+Leave out each of up to 12 frequencies in turn, evenly spaced in the
+sorted frequency list. Use all frequencies as validation folds when
+there are 12 or fewer. On each training set recompute $\bar y$ and
+$A_{\rm seed}$, the largest absolute coefficient in an unregularized
+fit to the seed terms alone. Predict the omitted raw values using the
+training fit $\mathbf c^{(-h)}$. With $h$ indexing the held-out frequencies,
+the validation loss is
+
+$$
+\mathcal L=\sum_h \mathbf e_h^T
+\left[G_hG_h^T+\operatorname{diag}(\mathbf D_{0,h})\right]^{-1}\mathbf e_h,
+\qquad \mathbf e_h=\mathbf y_h-F_h\mathbf c^{(-h)}.
+$$
+
+The predictions depend on $J$. The validation weights stay fixed across
+the grid, so a larger noise scale cannot lower the loss by increasing
+the denominator.
+
+| Parameter | Grid values |
+|---|---|
+| $J$ | 0, 1e-12, 1e-11, 1e-10, 1e-9 |
+| $\log_{10}(A/A_{\rm seed})$ | −6, −4, −2, 0, 2, 4, 6, 8, 12, 16, 20 |
+| $r$ | 0.005, 0.01, 0.02, 0.03, 0.05, 0.1, 0.15, 0.2, 0.3, 0.45, 0.7 |
+| $\rho$ | 1e-4, 3e-4, 1e-3, 3e-3, 0.01, 0.03, 0.1, 0.3, 1 |
+
+The loss can have several local minima. `fit.search` evaluates the full
+grid and takes the first minimum in grid order. Inspect `result.hyper["alerts"]`
+for choices on the search boundary.
 
 ## 6. Estimate and uncertainty
 
-* K_free = the b = 0 part of the fit to all levels at the chosen (J, A, r, rho).
-* Band = delete-one-trap-frequency jackknife with local reselection (`fit.replicate`): for each of the n_omega trap
-  frequencies, it is removed and (J, A, r, rho) are re-chosen by the same cross-validation of the remaining data
-  (held-out set: up to 12 of the remaining trap frequencies, spread evenly) within the grid neighbourhood (one step
-  in each parameter) of the full-data choice; then the remaining data are refitted.  The calibration-error model and
-  the truncation orders are not redone. See the [sensitivity studies](UQ_CHECKS.md)
-  for a comparison with full-grid reselection.
-  band = sqrt((n - 1)/n sum_h (K^(-h) - mean)^2).
-* The posterior sd of the fit at the choice is reported as a diagnostic (`Result.post_probe`, `FreeK.post_sd`); it
-  is not part of the band.
+Fit all retained levels at the selected grid point. The $b=0$ terms yield
+$\widehat{\mathcal K}(E)$. For the jackknife, delete one frequency at a
+time and repeat cross-validation on the remaining data within one grid step
+of the original choice in each parameter. Refit each sample with the same
+calibration-error model and truncation orders. For $n_\omega$ frequencies,
+let $\overline{\mathcal K}$ be the mean of the deleted-frequency fits. The
+reported band is
 
-For positive energies, `FreeK.phase_band_deg` takes half the absolute phase
-difference at the extracted K plus and minus its jackknife band, on a common
-phase branch. This is a symmetric approximation for small uncertainties.
+$$
+s_{\mathcal K}(E)=\sqrt{\frac{n_\omega-1}{n_\omega}
+\sum_h\left[\widehat{\mathcal K}^{(-h)}(E)-\overline{\mathcal K}(E)\right]^2}.
+$$
 
-The dense curve K_free(E) and the per-level decomposition (K_raw, fitted free part, fitted contamination, residual)
-use the same fit.  `tb.cv_table(res)` / `tb.plot_cv(res)` show the cross-validation profiles and the jackknife
-samples.
+The band measures sensitivity to removing frequencies. It assumes negligible
+input-energy errors. See the [sensitivity studies](UQ_CHECKS.md) for full-grid
+reselection. The posterior standard deviation (`Result.post_probe`,
+`FreeK.post_sd`) is a separate diagnostic.
 
-## 7. What is validated, and the known limits
+For positive energies, `FreeK.phase_band_deg` takes half the absolute
+difference between phases at $\widehat{\mathcal K}\pm s_{\mathcal K}$ on
+a common phase branch. This symmetric approximation assumes small uncertainties.
 
-* The exact application K is used only for validation (`Result.benchmark`).
-* Accuracy and coverage on the 40 paper systems (Woods-Saxon, Gaussian, Perey-Buck nonlocal; Z1 Z2 = 0, 4, 8;
-  L = 0-4): median relative K error 8.9e-10, largest 2.1e-7. Coverage is 97.5% / 100% / 100% of the 120 values within 1 / 2 / 3
-  bands.  Self-consistency test (120 synthetic values): 92.5% / 100% / 100%.  `reproduce_paper/results/table.csv`, `consistency.csv`,
-  Supplement Sec. S6.
-* The band is weakest at the lowest probe energy (10 MeV), where fewest trap frequencies constrain omega -> 0.
-* Higher truncations may select another minimum of the cross-validation loss.
-  Use `tb.truncation_scan` to check stability (Sec. 8).
-* Charged pole sets are expensive (minutes per trap frequency); they are computed once and cached.
+The dense curve and the per-level decomposition into raw value, fitted free
+part, trap contamination and residual use the same fit. Inspect cross-validation
+profiles and jackknife samples with `tb.cv_table(res)` or `tb.plot_cv(res)`.
 
-## 8. Truncation scan (`tcf_berw.scan.truncation_scan`)
+## 7. Validation and limits
 
-The problem is prepared once (background, calibration, calibration-error model) and the full fit of Secs. 4-6 is
-repeated at each truncation (`extract.with_truncation` rebuilds only the design).  K and the band are compared at 60
-energies across the fitted window plus the probes; shift = |K - K_ref| / max(band_ref, band); a truncation with a
-shift above 1 anywhere is reported (`TruncationScan.alerts`, a TCFBERWWarning). See [Sensitivity studies](UQ_CHECKS.md) for the benchmark comparisons.
+The exact application $\mathcal K$ enters only in validation (`Result.benchmark`).
+The [40 benchmarks](../reproduce_paper/results/table.csv) include Woods–Saxon,
+Gaussian and nonlocal Perey–Buck interactions, $Z_1Z_2=0,4,8$ and $L=0$ through
+4. At 10, 20 and 30 MeV the median relative error in $\mathcal K$ was
+$8.9\times10^{-10}$ and the maximum was $2.1\times10^{-7}$.
+
+Of the 120 comparisons, 117 fell within one band and all within two.
+For the [synthetic test](../reproduce_paper/results/consistency.csv) the
+counts were 111 and 120. The three probes in each fit are correlated.
+At 10 MeV fewer frequencies constrain the extrapolation to $\omega=0$.
+See Sec. S6 of the Supplemental Material.
+
+## 8. Truncation scan
+
+`tb.truncation_scan` prepares the background, calibration and calibration-error
+model once. It rebuilds the design and repeats the full fit for each pair of
+orders. Higher orders can select a different minimum of the validation loss.
+Compare $\widehat{\mathcal K}$ and its band with the reference fit at 60
+energies across the fitted interval and at the probes within it. The shift is
+
+$$
+\frac{|\widehat{\mathcal K}-\widehat{\mathcal K}_{\rm ref}|}
+{\max(s_{\mathcal K},s_{\mathcal K,\rm ref})}.
+$$
+
+A shift above one anywhere triggers a `TCFBERWWarning` and an entry in
+`TruncationScan.alerts`. See [sensitivity studies](UQ_CHECKS.md) for the benchmarks.

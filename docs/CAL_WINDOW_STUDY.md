@@ -1,20 +1,31 @@
 # Calibration windows and trap frequencies
 
-The calibration fits a polynomial in energy independently at each trap
-frequency. Three controls affect the transfer to the application levels.
-
-- `cal_degree="auto"` chooses the degree at each retained frequency.
-- `cal_min_levels` sets the minimum number of calibration levels inside the
-  final window. The default is `"L+3"`, as in the principal benchmarks.
-  Set `cal_min_levels=1` to allow a single in-window calibration level.
-- `cal_levels_min` is experimental and off by default. It requests an extension of the window where necessary.
-  The extra interpolation point above the final window does not count toward
-  the minimum. The application energy cap remains 40 MeV in these examples.
+The [calibration settings](USER_GUIDE.md#calibration-settings) determine which
+frequencies contribute to the fit. Here we vary the minimum level count,
+the calibration window and the range of trap frequencies. The application
+energy cap stays at 40 MeV. Window extension is experimental.
 
 All results use the calibration-based method, including the neutral systems.
 See [fit comparisons](../reproduce_paper/results/sensitivity/fits.csv) for
 each case at 10, 20 and 30 MeV. The shifts and band ratios in the file
 always compare with the corresponding paper baseline.
+
+## Study modes
+
+The frequency ranges below describe the input spectra. The calibration
+requirements can exclude additional frequencies.
+
+| Mode | Trap frequencies (MeV) | Calibration |
+|---|---|---|
+| `baseline` | 1–10 | At least L + 3 levels, no extension |
+| `sparse` | 1–10 | At least one level, no extension |
+| `ext3` | 1–10 | Request extension to L + 3 levels |
+| `ext5` | 1–10 | Request extension to L + 5 levels |
+| `common` | 1–10 | `ext3` with a single covariance group |
+| `ext3_kappa` | 1–10 | `ext3` with a wider grid for the covariance amplitude |
+| `mid`, `high`, `short` | 3–10, 5–10, 5–7 respectively | Same extension rule as `ext3` |
+| `highplain` | 5–10 | Same minimum as `baseline`, no extension |
+| `ideal`, `idealmid`, `idealhigh`, `idealshort` | 1–10, 3–10, 5–10, 5–7 respectively | Analytic neutral BERW function sampled at three interior energies per pole interval |
 
 ## Minimum level count
 
@@ -81,6 +92,9 @@ reached the largest grid value, 10. The `ext3_kappa` check extends this
 logarithmic grid from 81 points over $[0.1,10]$ to 281 points over
 $[0.1,10^6]$, preserving the spacing. It refits both covariance groups
 and repeats the extraction and jackknife with the usual extraction grid.
+Both amplitude grids allow estimates below one. After fitting the correlation
+length and amplitude jointly, the extraction retains the fitted length and
+uses $\max(1,\widehat\kappa)$ for the amplitude.
 
 Across the 15 comparisons the maximum shift from the unextended fit,
 $|\mathcal K-\mathcal K_0|/\max(\sigma,\sigma_0)$, increases from 0.65
@@ -103,9 +117,7 @@ python scripts/calwin/ideal_zr.py 1 idealhigh 5 10 3
 ```
 
 The first four commands write to `uq_checks_out/sensitivity/`. The last
-writes to `calwin_out/`. The modes `mid`, `high` and `short` use the
-extension rule of `ext3` and the ranges 3–10, 5–10 and 5–7 MeV.
-`highplain` uses 5–10 MeV without extension and requires L + 3 levels.
+writes to `calwin_out/`.
 To reproduce the expanded amplitude grid, run
 
 ```bash

@@ -28,7 +28,8 @@ inside the code, MeV at the interface.  Everything runs in double precision exce
   region, are matched at the outer classical turning point; the energy is the zero of their Wronskian; the residue
   follows from the normalization integral and $u(r)/r^{\ell+1}$ at the origin.  This avoids the $\sim 10^{-8}$
   accuracy limit of mesh eigenvectors.
-- Each charged pole set is cached on disk (README, "Shipped pole sets" and the cache description).
+- Check the [shipped pole sets](USER_GUIDE.md#shipped-pole-sets) before
+  computing new charged poles. Additional sets are [cached on disk](USER_GUIDE.md#caches).
 - Truncation at 151 poles: `reproduce_paper/pole_truncation.py` (Supplemental Material, Sec. S1).
 
 ## Calibration (`tcf_berw.calibration`, `tcf_berw.core.separable_green`, `tcf_berw.core.separable_free_K`)
@@ -132,16 +133,24 @@ $\mathcal{K}$; $h(\eta)$ through the digamma function.
 
 ## Extraction (`tcf_berw.protocol`)
 
-- The correlated calibration error $G\xi$, $\xi \sim N(0,1)$, is eliminated exactly: with $D$ the uncorrelated
-  variances, the QR decomposition of $[D^{-1/2}G;\,1]$ gives the orthogonal complement onto which data and design are
-  projected (`fit.Whitener`; kept as its Householder reflectors, applied with LAPACK `dormqr`).
-- Each fit is a least-squares problem with Gaussian priors (ridge, Tikhonov): seed terms without prior, every
-  other term with an extra row $c_{ab}/\sigma_{ab}$ (`fit.ridge`).  The columns of the augmented matrix are scaled to unit norm and factorized
-  by QR; where the triangular factor is ill conditioned (LAPACK `dtrcon` estimate above $10^8$, `fit.COND_TRI`) it is
-  replaced by its SVD (LAPACK `gesdd`, `gesvd` when `gesdd` fails to converge), truncated at $10^{-13}$ of the largest
-  singular value, otherwise the triangular system is solved directly; then two correction solves starting at zero (an initial solution and one refinement), the residual $R - Fc$ being
-  formed before whitening.  Double precision throughout.  Checked: rescaling the response and its errors by 2.3 or
-  by $1 + 10^{-12}$ leaves every cross-validated choice unchanged and changes $\mathcal{K}$ by $\lesssim 2\times10^{-13}$.
+- To eliminate the correlated calibration error $G\xi$ with $\xi\sim\mathcal N(0,I)$,
+  let $D$ be the diagonal matrix of uncorrelated variances. Stack $D^{-1/2}G$
+  above an identity matrix $I$ with one row per column of $G$. QR factorization
+  of this stack gives the orthogonal complement used to whiten the data and
+  design matrix. `fit.Whitener` stores Householder reflectors and applies them
+  with LAPACK `dormqr`.
+- Each coefficient with a Gaussian prior contributes a row $c_{ab}/\sigma_{ab}$
+  to the least-squares problem. The five seed terms have no prior. `fit.ridge`
+  scales the augmented columns to unit norm and factorizes the matrix by QR.
+  For a square triangular factor with an estimated condition number below
+  $10^8$ (LAPACK `dtrcon`), the solver uses direct substitution. Otherwise it
+  uses an SVD (`gesdd`, with `gesvd` as a fallback), retaining singular values
+  above $10^{-13}$ times the largest.
+- After the initial solve, one step of iterative refinement uses the residual
+  formed before whitening. Both solves use double precision. In all 40 benchmarks,
+  rescaling the response and its uncertainties by 2.3 or by $1+10^{-12}$ left
+  the selected grid point unchanged. After undoing the rescaling, the largest
+  relative change in $\mathcal K$ was at most $2\times10^{-13}$.
 - Cross-validation (`fit.Context.loss`) and its grid search (`fit.search`), and the jackknife samples
   (`fit.replicate`), run in parallel processes with one BLAS thread each (`n_jobs`); the result does not depend on
   `n_jobs`.
@@ -194,7 +203,9 @@ same levels in both methods. The default of L + 3 used in the main paper
 comparisons changes the Woods–Saxon sample. See the [script](../reproduce_paper/berw_timing.py) and
 [measurements](../reproduce_paper/results/berw_timing.json).
 
-## Convergence checks for new interactions
+## Checking numerical convergence
+
+### New interactions
 
 The adaptive checks above apply to the separable free-space reference.
 Other calculations have independent limits.
@@ -211,14 +222,8 @@ Other calculations have independent limits.
   separately using `free_K(..., tol=1e-9)`. Increasing
   the domain alone cannot resolve a narrow kernel. A general nonlocal
   interaction supplies its own radial extent and uses 0.5 fm panels.
-- Check a change in the background pole count on **both** the calibration
-  and application spectra. The standard sum uses 151 poles and the charged
-  shooting refinement extends to 150 MeV. A larger fit window or smaller
-  trap frequency can bring the omitted poles closer to the data.
 - Use `truncation_scan` for the extraction orders. Inspect search-boundary
   alerts and the actual calibration coverage before interpreting a band.
-
-## Checking numerical convergence
 
 ### Background and calibration
 

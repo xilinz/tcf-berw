@@ -22,20 +22,23 @@ The shift is the absolute change in K divided by the larger of the two bands.
 | baseline | 15, 6 | 0 | 0 | 8.93e-10 | 117 | 120 |
 | medium | 20, 7 | 0.053 | 1.18 | 8.12e-10 | 109 | 119 |
 | large | 25, 9 | 0.049 | 1.27 | 1.03e-9 | 108 | 119 |
-| wide | 15, 6 | 0 | 0.89 | 8.70e-10 | 113 | 120 |
 
-At 10 MeV the charged Woods–Saxon G wave with charge product 8 shifted
-by more than one band at both higher orders. The P wave at the same
-charge and energy also exceeded one band for the largest expansion.
-In the neutral Perey–Buck G wave at 10 MeV, the central estimate barely
-changed while the band contracted to 43% of its baseline value. The
-error was then 3.98 bands for both higher orders.
+The largest changes at 10 MeV illustrate two different sensitivities.
+
+- **Central value.** For the Woods–Saxon interaction with charge product 8,
+  the G wave shifted by more than one band at both higher orders. The
+  P wave exceeded one band at the largest order.
+- **Band width.** In the neutral Perey–Buck G wave, the central estimate
+  barely changed while the band contracted to 43% of its baseline value.
+  The error was then 3.98 bands at both higher orders.
 
 The [interval scans](../reproduce_paper/results/sensitivity/window_scan.csv)
 use 60 equally spaced energies from the lowest to the highest retained
 level, plus the probe energies in this interval. Four systems at (20, 7) and five at (25, 9) exceeded
 one band somewhere in the scan. The largest shifts were 1.87 and 1.48,
-respectively. No extended-grid fit exceeded one band. The widths can be
+respectively.
+
+The widths can be
 more sensitive than the central values. The largest increase was a factor
 of 27 for the charged Gaussian G wave at (20, 7). This occurred at the
 lowest retained level, 8.270 MeV. The phase band increased from 7.16e-10
@@ -49,6 +52,11 @@ uncertainty. Agreement at three probes alone can miss a change near an
 endpoint.
 
 ## Search grid
+
+The `wide` check keeps the expansion orders at (15, 6). Across 120 probes,
+the median shift was zero and the maximum was 0.89 of the larger band.
+The median relative error was 8.70e-10, with 113 errors within one band
+and all 120 within two. No shift exceeded one band in the interval scans.
 
 The standard grid contains 5,445 points. In 21 systems the selected point
 lies on a boundary, counting zero added noise as a physical limit.
@@ -124,7 +132,7 @@ python scripts/uq_checks/level_noise.py
 ```
 
 The modes `baseline`, `medium`, `large` and `wide` select the four fits above.
-The separate `ext3_kappa` check widens the calibration amplitude grid for
+The separate [`ext3_kappa` check](CAL_WINDOW_STUDY.md#sensitivity-to-the-covariance-amplitude) widens the calibration amplitude grid for
 extended windows. Its maximum shift also rounds to 0.89.
 For a full-interval comparison use [truncation_scan](USER_GUIDE.md#truncation-orders-truncation)
 with the same calibration and minimum level count as in the baseline.

@@ -97,13 +97,21 @@ result = tb.fit(levels, tb.System.from_mass(L=0, mass_MeV=469.45),
 result = tb.fit(levels, tb.System.from_mass(L=0, mass_MeV=469.45, Z1Z2=8))  # charged: calibration-based only
 ```
 
-### Cost, and a quick fit
+### Estimating runtime
 
-A representative full fit takes 0.5-2.5 min with `n_jobs=5` on the paper's systems (6–51 retained trap
-frequencies for calibration-based fits and 11–77 for calibration-free fits); more processes help little.
-A charged system adds a one-time cost per new trap frequency: its background pole set (5-18 min) and the calibration
-levels (runtime depends on the radial convergence checks).  `n_jobs` also runs these one trap frequency per process (measured 2.6x faster at `n_jobs=5` on 10
-trap frequencies).  Both are cached on disk and reused by later fits; the neutral calibration-free method requires neither.
+With `n_jobs=5`, the extraction typically takes 0.5–2.5 minutes on the
+benchmark spectra. These retain 6–51 frequencies with calibration and
+11–77 with the analytic neutral method. Additional workers help little
+at this stage.
+
+For each uncached charged frequency, `tb.estimate` allows 3–8 minutes for
+background poles below 2 MeV and 1.5–5 minutes at or above 2 MeV, plus
+0.5–1 minute for calibration. These estimates refer to the trap frequency
+in MeV. The package processes frequencies in parallel and caches both
+results. The analytic neutral method skips both steps. See the
+[measured timings](NUMERICS.md#computing-time) for examples on the same
+application levels.
+
 For a script with multiple workers, call `fit` under `if __name__ == "__main__":`.
 This allows each worker to import the script without starting another fit.
 See the [neutral example](../examples/01_quickstart_neutral.py).
@@ -118,15 +126,15 @@ tb.fit(levels, system, order="auto", quick_J=0.0)   # noise level of the quick f
 For each candidate order, the quick method performs a weighted least-squares fit of the terms a + 2b <= N, without priors, cross-validation or
 jackknife. `order="auto"` compares distinct bases and picks the order where K changes least from the previous
 distinct basis. `order=N` sets the order. `order_sensitivity` is unavailable when only one basis can be fitted. It is
-a diagnostic from neighboring bases, not an uncertainty estimate. Use the quick fit for exploratory calculations. Quantitative uncertainty estimates require the full fit.  Before any fit (full or quick) expected to take more than 1 min, `fit()` prints the estimate and
+a diagnostic from neighboring bases, not an uncertainty estimate. Use the quick fit for exploratory calculations. Quantitative uncertainty estimates require the full fit. Before any fit (full or quick) expected to take more than 1 min, `fit()` prints the estimate and
 what dominates it (usually uncached pole sets), and a progress line is printed for each pole set and for the
-calibration levels while they are computed.  `advice=False` turns off the estimate, `TCF_BERW_ADVICE=0` both.
+calibration levels while they are computed. `advice=False` turns off the estimate, `TCF_BERW_ADVICE=0` both.
 
 ### Diagnostics
 
-`tb.plot_cv(result)` (and `tb.cv_table(result)`) show the cross-validation profiles -- the lowest
+`tb.plot_cv(result)` (and `tb.cv_table(result)`) show the cross-validation profiles — the lowest
 cross-validation chi^2 at each value of the noise level J and of the prior widths A, r, rho, relative to the
-minimum -- and K of every jackknife sample (one trap frequency left out) at 10, 20, 30 MeV.  Check for a well-defined minimum. If the minimum lies at the grid boundary, inspect the
+minimum — and K of every jackknife sample (one trap frequency left out) at 10, 20, 30 MeV. Check for a well-defined minimum. If the minimum lies at the grid boundary, inspect the
 profile and test sensitivity to the search range. An isolated jackknife estimate indicates
 that one trap frequency has a substantial influence on the result.
 
@@ -134,9 +142,9 @@ that one trap frequency has a substantial influence on the result.
 
 One channel: one partial wave L (and one total angular momentum where spins couple),
 below every other threshold (inelastic channels, breakup), relative-motion energies with the center-of-mass energy
-removed.  Individual scattering levels may be omitted if the remaining data adequately constrain the fit.
-For spectra with multiple bound states, include each frequency's lowest levels so the package can identify the branches.  The reduced mass must be the one the levels
-were computed with. A mismatch can bias K.  The quoted band assumes negligible level errors.
+removed. Individual scattering levels may be omitted if the remaining data adequately constrain the fit.
+For spectra with multiple bound states, include each frequency's lowest levels so the package can identify the branches. The reduced mass must be the one the levels
+were computed with. A mismatch can bias K. The quoted band assumes negligible level errors.
 In a [quick-fit sensitivity test](UQ_CHECKS.md#level-precision), independent
 relative level errors with standard deviation 1e-10 gave median relative
 errors in K from 1.2e-8 to 5.4e-8 for the four S and D waves, and 8.3e-7
@@ -150,47 +158,41 @@ some fits inside the jackknife use fewer than three frequencies and the band
 is unreliable. Six is the smallest number studied in the paper. Additional low
 frequencies help constrain the extrapolation to zero trap strength.
 
+### Calibration settings
+
+Use `cal_degree="paper"` (CLI `--cal-degree paper`) for the principal benchmarks.
+This selects the calibration-based method even for neutral systems, with
+automatic degrees, an `L+3` minimum and no window extension. Supply the
+spectrum and calibration interaction for the system you wish to reproduce.
+
 | Question | Setting | Effect |
 |---|---|---|
-| How is the calibration polynomial selected? | `cal_degree="auto"` | Selects the degree independently at each frequency. This is the standard setting for the principal benchmarks. |
+| How is the calibration polynomial selected? | `cal_degree="auto"` | Selects the degree independently at each frequency. |
 | Which frequencies qualify? | `cal_min_levels` | Requires at least `L+3` levels per calibration window by default. Set `1` to allow a single level. |
 | Should a narrow window be extended? | `cal_levels_min` | Experimental, off by default. Requests additional calibration levels before applying the minimum. The application energy cap stays fixed. |
 | Which extraction is performed? | Omit `order` | Full fit with cross-validation and jackknife uncertainty. |
 | How can I obtain a quick estimate? | `order="auto"` | Selects an exploratory extraction order. No uncertainty band is computed. |
 
-Calibration-based fits use `cal_degree="auto"` by default. For each frequency
-the code tests how well a polynomial predicts individual interior levels when
-each is omitted in turn. It keeps the two endpoints to test interpolation.
-The number of available levels can force a single choice. Inspect the degree
-and the number of candidates in `result.hyper["calibration_degrees"]`. The
-per-degree mean squared errors are in `result.calibration.fits.cv_scores`,
-keyed by frequency in inverse femtometers.
+**Automatic degree.** Each candidate polynomial predicts one omitted interior
+level at a time, keeping both endpoints. Some frequencies admit only one degree.
+Inspect `result.hyper["calibration_degrees"]` for the degrees and candidate counts.
+`result.calibration.fits.cv_scores` gives the mean squared prediction errors
+by degree, keyed by frequency in inverse femtometers.
 
-An integer such as `cal_degree=3` (CLI `--cal-degree 3`) fixes the final
-degree, including the guard. Each retained frequency needs at least five
-points for a cubic. An unsupported degree raises an error.
-When reusing a `Calibration`, select the degree in `calibrate` and omit
-`cal_degree` in `fit`. With a neutral system, specify `method="calibration-based"`
-when passing that calibration.
+**Minimum level count.** A D wave requires five in-window levels by default.
+The first available level above the final window helps bracket the highest
+application energies. This guard point is excluded from the minimum count.
+To study sparse frequencies, compare `cal_min_levels=1` (CLI `--cal-min-levels 1`)
+with the default. For neutral systems select `method="calibration-based"`
+(CLI `--method calibration-based`) for both runs. Check the uncertainty bands
+as well as the central values. In the neutral Woods–Saxon F wave at 30 MeV,
+the one-level minimum enlarged the band by a factor of 87.7. See the
+[calibration-window study](CAL_WINDOW_STUDY.md).
 
-The principal benchmarks use the calibration-based method with automatic
-degrees, `cal_min_levels="L+3"` and no window extension. Use `cal_degree="paper"`
-(CLI `--cal-degree paper`) for this combination, including for neutral systems.
-It does not supply the benchmark spectrum or select a calibration interaction.
-The same minimum applies by default to all calibration-based fits. For example,
-a D wave requires five calibration levels per frequency. To accept a single
-level, use `cal_min_levels=1` (CLI `--cal-min-levels 1`) with automatic degree
-selection. For neutral systems, also specify `method="calibration-based"`
-(CLI `--method calibration-based`).
-
-The first calibration level above the final window helps bracket application energies near the upper
-boundary. It does not count toward the minimum. A one-level minimum at a single frequency does not
-establish that an entire spectrum is sufficient for uncertainty estimation.
-
-If sparse frequencies contribute, compare `cal_min_levels=1` with the default. Check
-uncertainty bands as well as central values. In the neutral Woods–Saxon F wave at 30 MeV, the
-one-level minimum increased the band by a factor of 87.7 in the calibration-based analysis. See the
-calibration-window study.
+**Fixed degree.** For example, `cal_degree=3` (CLI `--cal-degree 3`) requires
+at least five fit points per retained frequency, counting the guard point.
+An unsupported degree raises an error. When reusing a `Calibration`, choose
+the degree in `calibrate` and omit `cal_degree` in `fit`.
 
 Estimating the calibration noise floor also requires at least one frequency with
 five transfer points, including the extra point. If no frequency has eleven points,
@@ -383,11 +385,11 @@ uncertainty estimate does not establish accuracy outside the expansion interval.
 ### Caches
 
 Background pole sets and calibration levels are stored per trap frequency in `~/.cache/tcf_berw/poles`
-(override with `TCF_BERW_POLE_CACHE`).  Each file is named by a hash of everything it depends on (reduced mass,
+(override with `TCF_BERW_POLE_CACHE`). Each file is named by a hash of everything it depends on (reduced mass,
 omega, L, Z1Z2, solver settings and version; for the calibration also its range, strength and E_cap), so different
-systems never overwrite each other and one shared cache serves all your projects.  The background does not depend on
-your short-range interaction, so every potential with the same (mu, Z1Z2, L, omega) reuses it.  Writes are atomic,
-so parallel fits can share the cache, and an unreadable file is recomputed.  The directory can be copied to another
+systems never overwrite each other and one shared cache serves all your projects. The background does not depend on
+your short-range interaction, so every potential with the same (mu, Z1Z2, L, omega) reuses it. Writes are atomic,
+so parallel fits can share the cache, and an unreadable file is recomputed. The directory can be copied to another
 machine.
 
 ### Convergence checks
@@ -402,9 +404,9 @@ See [numerical convergence](NUMERICS.md#checking-numerical-convergence).
 
 `tcf_berw/data/poles/` holds the 306 charged pole sets of the paper's systems (Z1Z2 = 4 and 8,
 L = 0-4, every trap frequency of `data/levels/` and `data/calibration/`; 1.1 MB), so the charged examples and the paper cases run from a clone
-without the one-time computation.  The package reads them, read-only, after its own cache: from any directories
-listed in `TCF_BERW_POLE_DATA` (separated by `:`), then from `tcf_berw/data/poles/` of the installed package.  New
-pole sets are always written to the cache, never to these directories.  A file is used only when its name, the hash
+without the one-time computation. The package reads them, read-only, after its own cache: from any directories
+listed in `TCF_BERW_POLE_DATA` (separated by `:`), then from `tcf_berw/data/poles/` of the installed package. New
+pole sets are always written to the cache, never to these directories. A file is used only when its name, the hash
 of its full key, matches, so a shipped set is never applied to another system.
 
 Command line (parent directories of `--out` are created before the fit):
@@ -421,15 +423,15 @@ strength), `--cal-solver auto|mesh|green` (calibration spectrum solver), `--matc
 
 ## Generating test data: `tcf_berw.solvers`
 
-The extraction needs only your levels.  To try the method where the answer is known, `tcf_berw.solvers` computes
-trapped levels and the exact free-space K for a potential you choose.  It is a utility: nothing in `fit()` or the
+The extraction needs only your levels. To try the method where the answer is known, `tcf_berw.solvers` computes
+trapped levels and the exact free-space K for a potential you choose. It is a utility: nothing in `fit()` or the
 calibration imports it (a test enforces this).
 
 * Model potentials: `WoodsSaxon`, `Gaussian` (local), `PereyBuck` (nonlocal); any local `V(r)` via `Local(V=...)`.
 * Your own potential as a table: `Tabulated(r_fm, V_MeV)` (local) or `TabulatedNonlocal(r_fm, V_MeV_per_fm)`
-  (partial-wave kernel V_L(r, r')).  Tabulate at `potential_mesh(N, r_max)`, the Gauss-Legendre nodes of [0, r_max]:
+  (partial-wave kernel V_L(r, r')). Tabulate at `potential_mesh(N, r_max)`, the Gauss-Legendre nodes of [0, r_max]:
   the table is then interpolated by the polynomial through the nodes, which converges spectrally (Woods-Saxon on
-  [0, 20] fm: 1e-11 relative at N = 100, 1e-15 at N = 160).  Other grids are spline-interpolated (O(h^6)).
+  [0, 20] fm: 1e-11 relative at N = 100, 1e-15 at N = 160). Other grids are spline-interpolated (O(h^6)).
   The table is the nuclear part; Coulomb follows from `Z1Z2` (`coulomb="erf"` with `R_coul`, or `"point"`).
   Any other Coulomb form: pass the full Coulomb potential as a function V_C(r) in MeV (r in fm, arrays), for local and
   nonlocal interactions alike; it must reach Z1Z2 e^2 / r at large r (checked at 20 fm), with e^2 =
@@ -444,23 +446,23 @@ calibration imports it (a test enforces this).
   Use a smooth potential. If you supply the potential of a uniformly charged sphere as `V_C`,
   its second derivative jumps at R_c, so the levels converge only as N^-3 in the mesh size (~2e-8 at the mesh cap
   for ω ≈ 1 MeV; `rtol=1e-10` raises a convergence error, but `rtol=1e-7` is attainable), and the exact nonlocal K
-  (Nyström on fixed 0.5 fm panels) has an error of ~1e-7 unless R_c is a multiple of 0.5 fm.  `"erf"` at the same rms
-  radius, or a sum of Gaussians, converges to 1e-10.  No short-distance regularisation is needed in your potential:
-  `"point"` is exact, and the Coulomb term should never be folded into a table.  See `examples/04_custom_coulomb.py`.
+  (Nyström on fixed 0.5 fm panels) has an error of ~1e-7 unless R_c is a multiple of 0.5 fm. `"erf"` at the same rms
+  radius, or a sum of Gaussians, converges to 1e-10. No short-distance regularisation is needed in your potential:
+  `"point"` is exact, and the Coulomb term should never be folded into a table. See `examples/04_custom_coulomb.py`.
   Extend the nuclear potential table to a radius where the remaining tail is negligible.
   Small phase shifts at high L can be sensitive to this cutoff. The `exact-K` command
   reports the sensitivity. All table entries must be finite.
-* Nonlocal kernels act on u(r) = r R(r): (V u)(r) = int V_L(r, r') u(r') dr', in MeV/fm.  A kernel written for R(r)
-  with measure r'^2 dr' (MeV/fm^3) must be multiplied by r r'.  Any behaviour at the origin is handled: kernels
+* Nonlocal kernels act on u(r) = r R(r): (V u)(r) = int V_L(r, r') u(r') dr', in MeV/fm. A kernel written for R(r)
+  with measure r'^2 dr' (MeV/fm^3) must be multiplied by r r'. Any behaviour at the origin is handled: kernels
   vanishing there (~ (r r')^(L+1) for a smooth 3D potential) and kernels finite there (e.g. (r r')^L at L = 0, as in
-  some R-matrix inputs) both reproduce levels and K to ~1e-12.  Accuracy needs a smooth kernel (a cusp at r = r'
+  some R-matrix inputs) both reproduce levels and K to ~1e-12. Accuracy needs a smooth kernel (a cusp at r = r'
   limits the level solver itself to ~1e-3) and enough nodes for its narrowest structure (100 nodes on 14 fm: Perey-Buck
   beta = 0.85 fm to 5e-12, beta = 0.2 fm only to 4e-6; N should grow like 1/beta).
-* Methods.  Levels: Lagrange-mesh diagonalisation of the trapped Hamiltonian, converged in mesh size and box radius
-  (`rtol`, default 1e-10).  Free-space K, one method for every interaction: radial integration with the phase shift
+* Methods. Levels: Lagrange-mesh diagonalisation of the trapped Hamiltonian, converged in mesh size and box radius
+  (`rtol`, default 1e-10). Free-space K, one method for every interaction: radial integration with the phase shift
   from the integral identity tan(delta) = B/A, B = 2 mu int F V_sr u dr / W, which has no cancellation at small phase
-  shifts, matched just outside the potential (for local potentials, where |V| r^(2L+2) is negligible).  Nonlocal kernels
-  (Perey-Buck, tabulated) enter through a Nystrom discretisation of the integral.  Accuracy: <= 1e-12 relative above
+  shifts, matched just outside the potential (for local potentials, where |V| r^(2L+2) is negligible). Nonlocal kernels
+  (Perey-Buck, tabulated) enter through a Nystrom discretisation of the integral. Accuracy: <= 1e-12 relative above
   ~2 MeV; near threshold under a Coulomb barrier (charged, L >= 3, E < 2 MeV) 1e-10 to 1e-9.
 
 ```python
@@ -492,11 +494,11 @@ data the corresponding counts are 111 and 120. Known limits follow.
 
 * The lowest benchmark energy (10 MeV) has fewer constraints. Inspect the jackknife samples with `tb.plot_cv(result)`.
 * Few trap frequencies enlarge the band; it stays informative down to the 6-frequency Z1Z2 = 4, L = 4 systems.
-* Charged background pole sets are expensive (5-18 min per trap frequency); they are cached (see Caches above).
-* Validated for L <= 4, E_cap = 40 MeV, and ω >= 1 MeV.  Smaller trap frequencies are not yet validated: the 151
+* For charged systems, check the [cache](#caches) before [estimating runtime](#estimating-runtime).
+* Validated for L <= 4, E_cap = 40 MeV, and ω >= 1 MeV. Smaller trap frequencies are not yet validated: the 151
   background poles are spaced by ~2ω, the highest near 300ω, so E_cap must stay well below 300ω for the sum to
-  converge.  The number of poles needed, the number of calibration levels and the radial mesh all grow as
+  converge. The number of poles needed, the number of calibration levels and the radial mesh all grow as
   1/omega, so the one-time computations grow accordingly below ~1 MeV.
 * Other partial waves and energy caps require independent convergence checks.
-  The `L+3` criterion is optional for calibration-based fits. A larger energy cap
+  A larger energy cap
   should be used only within the elastic region and the domain of the expansion.

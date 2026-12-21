@@ -34,15 +34,21 @@ PROBES_MeV = (10.0, 20.0, 30.0)     # energies at which K and the band are repor
 
 @dc.dataclass
 class Problem:
-    """The assembled fit problem (returned by prepare, consumed by solve / quick_solve).  Natural units (fm^-1).
+    """Fit inputs returned by prepare and used by solve or quick_solve.
 
-    system : System;  E, omega : the n levels used and their trap frequencies (fm^-1)
-    R      : (n,) response K_raw = U0 + U_cal at the levels (fm^-(2L+1); system.scale = 1)
-    G, D0  : calibration-error model: correlated nuisance G (n x r) and uncorrelated floor D0 (n,), in units of s^2
-    F      : (n, p) design matrix of the terms T_a(t_E) q^b, terms = list of (a, b), a <= a_max, b <= b_max (truncation, default 15, 6);
-             b = 0 columns are the free-space K, b >= 1 the trap contamination (q = omega^2 in scheme units)
-    g      : rows of the b = 0 terms at the probe energies (10, 20, 30 MeV);  tmap : Q_E -> t_E in [-1, 1]
-    hyper  : settings determined from the data (see Result.hyper);  calibration : the Calibration used"""
+    system : channel and energy window.
+    E, omega : retained energies and trap frequencies in fm^-1.
+    R : raw response K_raw in fm^-(2L+1). For a calibrated fit this is
+        U0 + U_corr, with the interpolated correction evaluated by U_cal.
+    G, D0 : correlated calibration factor and vector of diagonal variances.
+    F : design matrix with columns T_a(t_E) q^b, where q = (omega / omega_max)^2
+        uses the largest retained trap frequency. Terms with b = 0 give the
+        free-space function. Higher powers describe trap contamination.
+    terms : column indices (a, b), with default maxima (15, 6).
+    g : free-space rows at the probe energies (10, 20, 30 MeV).
+    tmap : maps Q_E to t_E in [-1, 1] over [min(0, min(E)), E_cap].
+    hyper : settings determined from the data (see Result.hyper).
+    calibration : calibration used for the fit, if applicable."""
     system: System
     E: np.ndarray
     omega: np.ndarray
@@ -76,24 +82,28 @@ class Result:
                   contamination is ignored), fit_free (fitted free-space part), fit_trap (fitted contamination),
                   residual (K_raw - fit)
     curve       : 400-point grid from the lowest level used to E_cap: E_MeV, K_free, band, post_sd
-    hyper       : settings determined from the data, and notes --
-                  floor           uncorrelated floor of the calibration error (relative)
-                  ell_MeV, kappa  correlation length (MeV) and amplitude of the calibration-error nuisance
-                  ell_MeV_ext, kappa_ext  the same for the calibration slices extended by cal_levels_min (present only
-                                  then): those slices have their own energy interval, so their calibration errors get
-                                  their own (ell, kappa) and are not correlated with the common-window slices
-                  nuisance_rank   number of nuisance directions;  n_levels, n_slices: levels and trap frequencies used
-                  t_range         Q_E interval mapped onto the Chebyshev variable t_E in [-1, 1] (from threshold, or from the lowest bound-state level
-                                  used, to E_cap)
-                  truncation      truncation orders (a_max, b_max) of the terms T_a(t_E) q^b
-                  J, A, A_step, r, rho  the cross-validated choice: noise level, prior widths sigma_ab = A r^a rho^b
-                                  (A_step = log10(A / A_seed) on the grid), with cv_loss, n_cv_evals, on_edge
-                  n_reselected    jackknife replicates whose re-chosen (J, A, r, rho) differs from the full-data choice
-                  alerts          list of notes: dropped levels or trap frequencies, untested inputs, edge choices
-                  quick           (quick fit only) order N, orders_scanned, J, order_sensitivity
-    selection   : the full fit's Selection (choice, evaluated grid points, replicates; tcf_berw.protocol.fit); None for
-                  a quick fit.  tb.cv_table(res) / tb.plot_cv(res) show it
-    calibration : the Calibration used (reuse it: fit(..., calibration=res.calibration)); None with the calibration-free method"""
+    hyper       : fit settings and diagnostics, listed below.
+    selection   : grid search and jackknife samples for a full fit. Inspect them with
+                  tb.cv_table(res) or tb.plot_cv(res). A quick fit returns None.
+    calibration : reusable Calibration, or None for the calibration-free method.
+
+    Keys in hyper
+    -------------
+    floor : relative uncorrelated calibration floor.
+    ell_MeV, kappa : calibration correlation length in MeV and amplitude.
+    ell_MeV_ext, kappa_ext : separate parameters for extended windows when both
+                             groups are present. Cross-group covariance is zero.
+    nuisance_rank : number of columns in the correlated calibration factor.
+    n_levels, n_slices : retained levels and trap frequencies.
+    t_range : interval in Q_E mapped to [-1, 1], from threshold or the lowest
+              retained negative energy to the energy cap.
+    truncation : maximum orders (a_max, b_max) of the terms T_a(t_E) q^b.
+    J, A, A_step, r, rho : full-fit noise level and prior parameters. The widths
+                           are A r^a rho^b and A_step is log10(A / A_seed).
+    cv_loss, n_cv_evals, on_edge : validation loss, evaluation count and grid boundary flag.
+    n_reselected : jackknife samples with a different grid choice from the full fit.
+    alerts : warnings about exclusions, untested inputs and grid boundaries.
+    quick : quick-fit settings and order sensitivity, for quick fits only."""
     system: System
     J: float
     hyper: dict                      # settings determined from the data and alerts (see the class docstring)
@@ -615,21 +625,29 @@ def quick_solve(p: Problem, order="auto", J=QUICK_J) -> Result:
 # ----------------------------------------------------------------------------------------------- cost estimate
 def estimate(levels, system: System, *, n_jobs=1, cal: SeparableCalibration = None, order=None,
              calibration=None, method=None):
-    """Rough cost of fit() before running it; nothing is computed.
+    """Estimate wall time from the input spectrum and cache without running a fit.
 
-    levels : the level table (omega_MeV, E_MeV) as for fit();  system : the System;  n_jobs, cal, order, calibration :
-    as for fit() (a quick fit, order != None, costs seconds after the one-time parts; a given calibration costs nothing,
-    but its background pole sets are still needed and counted).
-    Returns a dict:  n_omega, n_levels (in the window), uncached_background (trap frequencies in MeV whose charged
-    background pole sets are not on disk), uncached_calibration (same for the calibration levels), and the
-    estimated minutes as (low, high) for background_min, calibration_min, fit_min (the extraction) and total_min.
-    Calibrated on measured runs with one BLAS thread per process (L = 0-4, Z1Z2 = 2-8, reduced masses
-    469-750 MeV): charged background 3-8 min per new trap frequency below 2 MeV, 1.5-5 min above (1.6-7.1 min
-    measured), in parallel n_jobs at a time at 60-100% efficiency but never below the slowest single set (12 sets on
-    12 processes: 7.1 min); charged calibration 30-50 s per new trap frequency, neutral calibration < 1 s, divided by
-    ~1 + (n_jobs - 1)/2 in parallel (measured 2.6x at n_jobs = 5); the extraction 0.5-2.5 min with n_jobs = 5
-    (11 to 77 trap frequencies; no further gain beyond ~5 processes), about three times that serial.  Expect a factor
-    ~2 either way."""
+    Pass the same levels, system and options as for fit(). A supplied calibration
+    avoids generating calibration levels. Its background poles are still required.
+
+    The returned dictionary contains the following entries.
+
+    n_omega : number of input frequencies before calibration filtering.
+    n_levels : number of levels in the energy window.
+    uncached_background, uncached_calibration : frequencies in MeV missing from each cache.
+    background_min, calibration_min, fit_min, total_min : (low, high) estimates in minutes.
+
+    Typical costs with one BLAS thread per process (L = 0-4, charge products
+    2-8 for charged cases, reduced masses 469-750 MeV) vary by about a factor of two.
+
+    - Charged poles per uncached frequency: 3-8 min below 2 MeV and 1.5-5 min
+      at or above 2 MeV. Parallel time is limited by the slowest frequency.
+    - Calibration per uncached frequency: 0.5-1 min for charged systems and
+      0.005-0.02 min for neutral systems. Five workers gave a 2.6-fold speedup
+      on ten charged frequencies.
+    - Full extraction: typically 0.5-2.5 min with five workers on the benchmark
+      spectra, roughly three times as long in serial. A quick fit (order set)
+      takes seconds once the one-time calculations are complete."""
     from .background import is_cached as bg_cached
     from .calibration import is_cached as cal_cached
     from .calibration import merge_omegas
@@ -712,13 +730,11 @@ def fit(levels, system: System, *, cal: SeparableCalibration = None, calibration
                   A calibration-based extraction requires coverage of the levels used.
                   The quoted band assumes negligible errors in the input energies.
     system      : System (partial wave, reduced mass, charges, window)
-    method      : None (default), "calibration-free" or "calibration-based".  How the long-range part of the
-                  quantization condition is supplied.  A charged system has one method, calibration-based: the
-                  background pole sum plus the separable calibration.  A neutral system uses the calibration-free
-                  method by default: the exact BERW function of the trap -- no background, no calibration, no
-                  calibration error; the trap contamination is still removed by the fit.  The fit reports that
-                  method="calibration-based" is available (the route used for the main neutral benchmarks).  Calibration inputs (cal, calibration, cal_levels_min, cal_min_levels, cal_degree, floor, ell_MeV, kappa) need the
-                  calibration-based method; for neutral systems specify method="calibration-based" or use the paper preset.
+    method      : None uses the analytic BERW function for neutral systems and
+                  calibration for charged systems. Both fits remove trap contamination.
+                  For neutral systems, choose "calibration-based" to supply calibration
+                  inputs or "calibration-free" to request the analytic method explicitly.
+                  Charged systems require "calibration-based".
     cal         : SeparableCalibration used to generate the calibration (default: finite-range, R = 1 fm, lam = +1,
                   repulsive); tb.match_calibration(levels, system) returns one that covers the lowest levels
     calibration : An existing Calibration, e.g. res.calibration or the result of tb.calibrate(...).
@@ -736,7 +752,7 @@ def fit(levels, system: System, *, cal: SeparableCalibration = None, calibration
                   before applying cal_min_levels. If extension fails, the original
                   window is tested and a warning is issued. The extra interpolation
                   point is excluded from the count. See docs/CAL_WINDOW_STUDY.md.
-    truncation  : truncation orders (a_max, b_max) of the terms T_a(t_E) q^b (q ~ omega^2) of the expansion; default
+    truncation  : truncation orders (a_max, b_max) of the terms T_a(t_E) q^b with q = (omega / omega_max)^2, default
                   (15, 6). All terms enter the fit. The five seed coefficients have no prior.
                   The other coefficients have prior widths A r^a rho^b. Check the stability of K at higher
                   orders using tb.truncation_scan, for example with (15, 6), (20, 7) and (25, 9).

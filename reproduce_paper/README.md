@@ -1,10 +1,12 @@
 # Reproducing the paper
 
-The application and synthetic fits use `cal_degree="auto"`, the supplied
-calibration tables and `cal_min_levels="L+3"`. The bound-state study generates
-its own calibration with the same adaptive free-space solver.
-In `reproduce_case.py`, `cal_degree="paper"` applies the principal calibration
-settings to the supplied tables. The script sets the reduced mass in inverse
+The principal application and synthetic fits use the supplied calibration
+tables and the [benchmark settings](../docs/USER_GUIDE.md#calibration-settings).
+`reproduce_case.py` selects these settings with `cal_degree="paper"`.
+The shallow-state study generates its own calibration with the same adaptive
+free-space solver.
+
+The script sets the reduced mass in inverse
 femtometers to preserve the precision of the stored inputs. Results for the
 analytic neutral method use no calibration. Keep the supplied output separate
 when testing other settings.
@@ -42,10 +44,10 @@ fit diagnostics, respectively.
 ## Rebuild the tables and figures from the stored results (about a minute)
 
 ```bash
-python reproduce_paper/make_phase_table.py  # -> output/table_phase.tex   (Table 1)
-python reproduce_paper/make_table.py        # -> output/table_cases.tex   (Table S3; needs pandas)
-python reproduce_paper/make_berw_table.py   # -> output/table_berw.tex    (Table S6)
-python reproduce_paper/make_figures.py      # -> output/fig_*.pdf, .png   (Figs. 1-5, S1-S4; needs matplotlib, pandas)
+python reproduce_paper/make_phase_table.py  # → output/table_phase.tex   (Table 1)
+python reproduce_paper/make_table.py        # → output/table_cases.tex   (Table S3; needs pandas)
+python reproduce_paper/make_berw_table.py   # → output/table_berw.tex    (Table S6)
+python reproduce_paper/make_figures.py      # → output/fig_*.pdf, .png   (Figs. 1-5, S1-S4; needs matplotlib, pandas)
 ```
 
 | Paper | File | Made by | From |
@@ -55,15 +57,15 @@ python reproduce_paper/make_figures.py      # -> output/fig_*.pdf, .png   (Figs.
 | Fig. 3 | `fig_calibration` | `make_figures.py` | `results/fig2.json` |
 | Fig. 4 | `fig_general_route` | `make_figures.py` | `results/fig13.json` |
 | Fig. 5 | `fig_robustness` | `make_figures.py` | `results/table.csv` |
-| Fig. S1 | `fig_cv` | `make_figures.py` | `cv_data.py` -> `results/cv_ws_Z8_L0.json` |
+| Fig. S1 | `fig_cv` | `make_figures.py` | `cv_data.py` → `results/cv_ws_Z8_L0.json` |
 | Fig. S2 | `fig_band_coverage` | `make_figures.py` | `results/table.csv`, `results/consistency.csv` |
 | Fig. S3 | `fig_ere_contamination` | `make_figures.py` | `results/calibration_based/*_levels.csv`, `results/calibration_based/*_curve.csv`, `results/truth.json` |
 | Fig. S4 | `fig_shallow` | `make_figures.py` | `results/shallow_bound_states/` spectra and paired results |
 | Table 1 | `table_phase.tex` | `make_phase_table.py` | Both sets of fit summaries and `results/truth.json` |
 | Sec. S3.3 | Effective parameter count | `effective_parameters.py` | Calibration tables, application levels and selected settings from the 40 calibration-based fit summaries |
-| Table S1 | (in the text) | `pole_truncation.py` | closed-form neutral poles -> `results/pole_truncation.json` (also the N = 301 refits of Sec. S1) |
+| Table S1 | (in the text) | `pole_truncation.py` | closed-form neutral poles → `results/pole_truncation.json` (also the N = 301 refits of Sec. S1) |
 | Table S3 | `table_cases.tex` | `make_table.py` | `results/table.csv`, `results/calibration_based/*_levels.csv` |
-| Table S4 | (numbers in the text) | `naive_berw.py` | `results/calibration_based/*_K.json`, `results/calibration_based/*_levels.csv` -> `results/naive_berw.json` |
+| Table S4 | (numbers in the text) | `naive_berw.py` | `results/calibration_based/*_K.json`, `results/calibration_based/*_levels.csv` → `results/naive_berw.json` |
 | Table S5 (Sec. S6.7) | `results/finite_range.json` | `finite_range.py` | Neutral Woods–Saxon f wave at three ranges, with a 50-digit check at 0.5 fm |
 | Table S6 | `table_berw.tex` | `make_berw_table.py` | `results/berw_route.json`, `results/calibration_free/*_levels.csv` |
 | Sec. S8, run times | `results/berw_timing.json` | `berw_timing.py` | `data/` |
@@ -80,15 +82,18 @@ and the 120 synthetic comparisons in `consistency.csv`.
 
 1. `reproduce_case.py pot Z L` (pot = ws, gauss or pb; Z = 0, 4 or 8; L = 0-4): reproduces one benchmark fit using the
    stored calibration `data/calibration/L{L}_Z{Z}_R1.0.npz` and the levels `data/levels/{pot}_Z{Z}_L{L}.csv`.
-   The script writes the summary, fitted coefficients, curve and per-level table under `results/calibration_based/`.  About 0.5-1.5 minutes each with `JOBS=5`
-   processes (the default); 40 systems. The Gaussian cases use Z = 0 or 8 only. The charged pole sets are read from `tcf_berw/data/poles/`.
-2. `truth_data.py` -> `results/truth.json`: the exact K and phase shifts (package solvers).
-3. `collect.py` -> `results/table.csv`: every fit scored against the exact K.
-4. `consistency_case.py pot Z L draw` (draw = 0, 1) -> `results/consistency/`, then `consistency_collect.py` ->
+   The script writes the summary, fitted coefficients, curve and per-level table under `results/calibration_based/`.
+   Allow about 0.5–2.5 minutes per extraction with `JOBS=5` (the default).
+   See [measured timings](../docs/NUMERICS.md#computing-time) for a separate
+   comparison of the two methods on identical levels.
+   The Gaussian cases use Z = 0 or 8 only. The charged pole sets are read from `tcf_berw/data/poles/`.
+2. `truth_data.py` → `results/truth.json`: the exact K and phase shifts (package solvers).
+3. `collect.py` → `results/table.csv`: every fit scored against the exact K.
+4. `consistency_case.py pot Z L draw` (draw = 0, 1) → `results/consistency/`, then `consistency_collect.py` →
    `results/consistency.csv`: the self-consistency test with synthetic data of known answer.
-5. `cv_data.py` → `results/cv_ws_Z8_L0.json` (Figure S1), `phase_shift_curves.py` -> `results/fig13.json`, `fig2_data.py` -> `results/fig2.json` (calibration data of Fig. 3),
-   `naive_berw.py` -> `results/naive_berw.json` (level-by-level BERW, trap contamination ignored).
-6. `calibration_range.py` -> `results/calibration_range.json` (the calibration-range footnote of Sec. S2).
+5. `cv_data.py` → `results/cv_ws_Z8_L0.json` (Fig. S1), `phase_shift_curves.py` → `results/fig13.json`, `fig2_data.py` → `results/fig2.json` (calibration data of Fig. 3),
+   `naive_berw.py` → `results/naive_berw.json` (level-by-level BERW, trap contamination ignored).
+6. `calibration_range.py` → `results/calibration_range.json` (the calibration-range footnote of Sec. S2).
    The four small-range tables in `data/calibration/green/` contain positive-energy
    levels. Each stores a single strength `lam` chosen to match the free-space
    calibration function at 10 MeV for the reference $R=1$ fm, $\lambda=1$.
@@ -96,8 +101,8 @@ and the 120 synthetic comparisons in `consistency.csv`.
    strength changes the interaction, and the current level solver also retains
    negative energies when present.
 7. [Shallow states](#shallow-states) → Fig. S4, low-energy phase shifts, free-space binding energies and cutoff comparison.
-8. `berw_route.py` -> `results/calibration_free/`, `results/berw_route.json`: the calibration-free method for the 15 neutral
-   systems; `berw_timing.py` -> `results/berw_timing.json` (wall-clock times from an empty cache).
+8. `berw_route.py` → `results/calibration_free/`, `results/berw_route.json`: the calibration-free method for the 15 neutral
+   systems; `berw_timing.py` → `results/berw_timing.json` (wall-clock times from an empty cache).
    The "environment" entry records the processor, operating system, Python version,
    worker count and BLAS thread limit. Each system has one entry per method.
 
@@ -135,7 +140,7 @@ the remaining options.
 
 ## Shallow states
 
-Supplement S6.6 and Fig. S4 compare two selections from the same trapped spectrum.
+Sec. S6.6 and Fig. S4 compare two selections from the same trapped spectrum.
 The lowest neutral S-wave branch crosses zero near ω = 4.93 MeV. The positive-only
 fit retains its positive part. The matched strength is determined from the full
 spectrum before either fit. The independent continuum references enter only

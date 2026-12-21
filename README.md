@@ -22,8 +22,9 @@ cd tcf-berw
 python -m pip install .
 ```
 
-For the full test suite and paper reproduction, install the optional dependencies.
-Use `".[paper]"` alone if you only need the plotting and table scripts.
+For `tb.plot_cv`, install the plotting extra with `python -m pip install ".[plots]"`.
+To reproduce the paper, use `python -m pip install ".[paper]"`. To run the tests
+as well, install both sets of dependencies with
 
 ```bash
 python -m pip install ".[paper,dev]"
@@ -110,17 +111,11 @@ fits with and without negative trapped levels and extracts a free-space binding 
 See [Reproducing the paper](reproduce_paper/README.md) for the data, scripts,
 and instructions to regenerate the tables and figures.
 
-The principal benchmarks use `method="calibration-based"`, `cal_degree="auto"` and
-`cal_min_levels="L+3"` for both neutral and charged systems. For new calculations, the package uses
-the analytic BERW function by default for neutral systems. Calibration-based fits require
-at least $L+3$ in-window calibration levels per frequency by default. To include frequencies
-with only one such level, set `cal_min_levels=1` (CLI `--cal-min-levels 1`). See the
-[calibration-window study](docs/CAL_WINDOW_STUDY.md) for the effect on uncertainty bands.
-
-Use `cal_degree="paper"` as shorthand for the three principal settings above.
-Supply the corresponding system, spectrum and calibration data to reproduce a
-specific benchmark. The preset leaves the interaction and extraction settings
-unchanged. See the [numerical settings](docs/NUMERICS.md) for convergence checks.
+The principal benchmarks use calibration for both neutral and charged systems.
+For new neutral calculations the default is the analytic BERW function.
+See [calibration settings](docs/USER_GUIDE.md#calibration-settings) for the
+`cal_degree="paper"` preset and [numerical settings](docs/NUMERICS.md)
+for convergence checks.
 
 Please cite the paper and the software. See [software citation metadata](CITATION.cff).
 

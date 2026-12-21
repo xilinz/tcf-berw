@@ -13,5 +13,5 @@
 | Reproduce a figure or table | [Reproduction guide](../reproduce_paper/README.md) and [data guide](../data/README.md) |
 
 The [paper and Supplemental Material](../README.md#paper-and-supplemental-material)
-give the physical derivation. To reproduce the main benchmarks, use the calibration-based
-method with `cal_min_levels="L+3"` for both neutral and charged systems.
+give the physical derivation. See [calibration settings](USER_GUIDE.md#calibration-settings)
+to reproduce the principal benchmarks.

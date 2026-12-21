@@ -15,16 +15,20 @@ class System:
     Construct with System.from_mass(L, mass_MeV, Z1Z2=0, E_cap_MeV=40) (reduced mass in MeV), or directly:
 
     L         : int    orbital angular momentum of the partial wave (any L >= 0; validated for L <= 4)
-    M_R       : float  reduced mass in natural units, M_R = mu c^2 / (hbar c)  [fm^-1]  (e.g. 938.92 MeV -> 4.7582)
+    M_R       : float  reduced mass in fm^-1 (divide the mass in MeV by hbar c, e.g. 938.92 MeV gives 4.7582 fm^-1)
     Z1Z2      : float  product of the cluster charges (0: neutral); the Coulomb force is Z1Z2 alpha_EM / r at long range
     E_cap_MeV : float  fit window: eligible levels with |E| <= E_cap_MeV (relative-motion energy, MeV) are used
-                       (validated at 40 MeV with mu c^2 = 938.92 MeV)
+                       (validated at 40 MeV with a reduced mass of 938.92 MeV)
 
     pole_count : number of background poles at every frequency (151 by default).
     shoot_max_MeV : refine charged poles by shooting up to this energy (default 150 MeV).
 
-    Derived (read-only): alpha_c = Z1Z2 alpha_EM; mu = L + 1 (subtraction order of the background pole sum);
-    q_max (E_cap in Q_E units); scale (response unit).  The expansion variables are in natural units (fm):
+    The read-only property System.mu is the highest subtracted Taylor degree
+    (L + 1). Including the constant gives L + 2 terms and the pole factor
+    (E / E_pole)^(L + 2). The reduced mass is stored in M_R.
+
+    Other derived properties are alpha_c = Z1Z2 alpha_EM, q_max (E_cap in
+    Q_E units) and scale (response unit). In natural units,
     Q_E = 2 M_R E = k^2 (fm^-2), Q_om = (M_R omega)^2 (fm^-4), and the response K_raw is in fm^-(2L+1).
     Frozen: create a new System to change anything."""
     L: int
@@ -62,7 +66,7 @@ class System:
 
     @property
     def mu(self):
-        """Subtraction order of the background pole sum (L + 1)."""
+        """Highest Taylor degree removed from each pole (L + 1, giving L + 2 subtractions)."""
         return self.L + 1
 
     def Q_E(self, E):
